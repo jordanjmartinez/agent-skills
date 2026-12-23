@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import base64
 from itertools import groupby
 import json
 from pathlib import Path
@@ -11,6 +12,8 @@ from typing import Any
 
 
 TEMPLATE = Path(__file__).with_name("trace_viewer.html")
+TITLE_ICON = Path(__file__).resolve().parents[1] / "assets" / "python-logo-only.svg"
+ICON_MARKER = "<!-- TITLE_ICON -->"
 DATA_MARKER = "<!-- TRACE_DATA -->"
 CONTEXT_MARKER = "<!-- SOURCE_CONTEXT -->"
 EVENTS = {
@@ -331,8 +334,12 @@ def render_trace(trace: Any) -> str:
     """Return offline HTML with data separated from its executable script."""
     validate_trace(trace)
     template = TEMPLATE.read_text(encoding="utf-8")
+    require(template.count(ICON_MARKER) == 1, "template", "expected one title icon placeholder")
     require(template.count(DATA_MARKER) == 1, "template", "expected one trace data placeholder")
     require(template.count(CONTEXT_MARKER) == 1, "template", "expected one source context placeholder")
+    # Fill in the icon before any trace data is present.
+    icon = base64.b64encode(TITLE_ICON.read_bytes()).decode("ascii")
+    template = template.replace(ICON_MARKER, icon)
     # Replace both markers in one pass so a matching string in trace data stays literal.
     before, _, after = template.partition(CONTEXT_MARKER)
     require(DATA_MARKER in before, "template", "trace placeholder must precede source context")

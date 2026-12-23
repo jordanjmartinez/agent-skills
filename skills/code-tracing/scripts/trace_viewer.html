@@ -44,7 +44,17 @@
     }
 
     main { width: min(100% - 40px, 1600px); margin: 28px auto 36px; }
-    h1 { color: var(--muted); font-size: 18px; }
+    h1 { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 18px; }
+    /* Frame the two snakes and leave out the shadow drawn below them in the official file.
+       The negative margin keeps the icon from making the title row taller. */
+    h1 img {
+      flex: none;
+      width: 22px;
+      aspect-ratio: 111.16 / 112.39;
+      margin: -1px 0;
+      object-fit: cover;
+      object-position: top;
+    }
     h2 { color: var(--muted); font-size: 13px; font-weight: 600; }
     h3 { font-size: 12px; font-weight: 600; }
     code, pre { font-family: var(--mono); }
@@ -278,6 +288,8 @@
       .flow-panel { order: 1; }
     }
   </style>
+  <!-- The title icon is the official Python logo from https://www.python.org/community/logos/
+"Python" and the Python logos are trademarks of the Python Software Foundation. -->
   <!-- Offline font licenses
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -485,7 +497,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
   <main>
-    <h1>Python Code Trace</h1>
+    <h1><img src="data:image/svg+xml;base64,<!-- TITLE_ICON -->" alt="">Python Code Trace</h1>
     <div class="toolbar">
       <div class="step-progress">
         <p id="step-count" aria-live="polite"></p>

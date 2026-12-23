@@ -8,8 +8,12 @@ states, and navigation for visual regression.
 
 ## Page layout
 
-Keep the fixed title "Python Code Trace" at the top. The step position and
-progress bars share one row with the controls on the right.
+Keep the fixed title "Python Code Trace" at the top, with the 22 px Python logo
+directly before it. The logo lines up with the left edge of the page and does
+not make the title row taller. Its file in `assets/` is the unedited official
+logo, so keep its colors and shape as they are. The renderer embeds it in each
+report. The step position and progress bars share one row with the controls on
+the right.
 
 Design first for a laptop or desktop window. The page is up to 1600 px wide
 with two columns split 55/45. Source Code is on the left above Execution

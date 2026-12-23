@@ -32,6 +32,19 @@ function verify(page, name) {
   };
 
   check(page.querySelector('h1').textContent === 'Python Code Trace', 'Stable page title');
+  const title = page.querySelector('h1');
+  const icon = title.querySelector('img');
+  check(icon?.src.startsWith('data:image/svg+xml;base64,') && icon.naturalWidth > 0 && icon.alt === '',
+    'Title icon is embedded, loads, and is decorative');
+  const iconBox = icon.getBoundingClientRect();
+  const titleBox = title.getBoundingClientRect();
+  check(iconBox.width === 22 && Math.round(iconBox.height) === 22, 'Title icon is 22px');
+  check(iconBox.left === page.querySelector('.toolbar').getBoundingClientRect().left
+    && Math.abs((iconBox.top + iconBox.bottom) - (titleBox.top + titleBox.bottom)) < 1,
+    'Title icon lines up with the toolbar and the title');
+  icon.hidden = true;
+  check(title.getBoundingClientRect().height === titleBox.height, 'Title icon does not push the page down');
+  icon.hidden = false;
   check(!get('provenance-details') && !get('arguments') && !get('other'), 'No provenance or argument chrome');
   check(!page.querySelector('progress') && text('step-count') === 'Step 1 of ' + trace.steps.length,
     'Text step counter');

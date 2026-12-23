@@ -1,5 +1,7 @@
+import base64
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +16,7 @@ from vpn_cases import RETURN_SITE, vpn_blank, vpn_compact, vpn_nonstr
 
 
 RENDERER = Path(__file__).resolve().parents[1] / "scripts" / "render_trace.py"
+TITLE_ICON = RENDERER.parents[1] / "assets" / "python-logo-only.svg"
 MARKER = '<script type="application/json" id="trace-data">'
 
 
@@ -40,6 +43,16 @@ class RendererTests(unittest.TestCase):
         self.assertIn('id="step-title">Current Step</h2>', output)
         self.assertNotIn("<script src=", output)
         self.assertEqual(embedded_trace(output), trace)
+
+    def test_embeds_the_title_icon_in_the_report(self):
+        result, output = self.run_trace(basic_trace())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        title = re.search(
+            r'<h1><img src="data:image/svg\+xml;base64,([^"]+)" alt="">Python Code Trace</h1>', output,
+        )
+        self.assertIsNotNone(title, "expected an embedded icon before the title")
+        self.assertEqual(base64.b64decode(title.group(1), validate=True), TITLE_ICON.read_bytes())
+        self.assertEqual(output.count("<img "), 1)
 
     def test_six_trace_shapes_round_trip_via_cli(self):
         expected = [
