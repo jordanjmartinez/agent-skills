@@ -84,6 +84,30 @@ def loop_view():
     ]), "view": "loop", "loopColumns": {"Pass": ["n", "total"]}}
 
 
+def finished_loop():
+    """A loop's function returns, and a second call to it starts a loop of its own."""
+    def in_loop(text, stack, limit, n, total):
+        cells = {"n": str(n), "total": str(total)}
+        return event("step", text, 4, stack, parameters={"limit": str(limit)}, locals=cells,
+                     loops=[{"label": "Pass", "iteration": n, "total": limit, "cells": cells}])
+
+    return {**trace("Finished loop", {"main.py": {
+        1: "def add_up(limit):", 2: "    total = 0", 3: "    for n in range(1, limit + 1):",
+        4: "        total += n", 5: "    return total",
+        7: "first = add_up(2)", 8: "second = add_up(3)",
+    }}, {"m": "<module>", "a": "add_up", "b": "add_up"}, [
+        event("call", "Call add_up with limit = 2.", 7, "m", transfer=transfer("a", site("main.py", 1))),
+        event("step", "total = 0.", 2, "m a", parameters={"limit": "2"}, locals={"total": "0"}),
+        in_loop("Add 1.", "m a", 2, 1, 1),
+        in_loop("Add 2.", "m a", 2, 2, 3),
+        event("resume", "add_up returns 3, so first = 3.", 7, "m", locals={"first": "3"}),
+        event("call", "Call add_up with limit = 3.", 8, "m", locals={"first": "3"},
+              transfer=transfer("b", site("main.py", 1))),
+        event("step", "total = 0.", 2, "m b", parameters={"limit": "3"}, locals={"total": "0"}),
+        in_loop("Add 1.", "m b", 3, 1, 1),
+    ]), "view": "loop", "loopColumns": {"Pass": ["n", "total"]}}
+
+
 def recursion():
     """Eight nested calls exceed the call path's default length."""
     depth = 8
@@ -105,4 +129,4 @@ def recursion():
     }}, frames, steps)
 
 
-VIEW_CASES = [object_view, object_limits, loop_view, recursion]
+VIEW_CASES = [object_view, object_limits, loop_view, finished_loop, recursion]

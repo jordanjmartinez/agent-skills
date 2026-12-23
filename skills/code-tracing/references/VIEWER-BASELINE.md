@@ -87,7 +87,8 @@ reduces motion.
 - **Loop:** One table grows from the first pass and scrolls to the current
   pass. Earlier passes are muted. A nested loop shows the inner passes of the
   current outer pass. A dash means that part did not run in that pass, and a
-  note under the table says so.
+  note under the table says so. A finished table stays in view after its
+  function returns, until a running function has its own loop ahead.
 
 Trace data without object attributes or loop columns must still render.
 

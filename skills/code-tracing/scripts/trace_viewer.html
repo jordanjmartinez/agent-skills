@@ -1091,9 +1091,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     function renderLoopTable(step) {
       const panel = get('loop-view');
-      const inLoop = (candidate) => candidate.loops?.length
-        && loopColumns[candidate.loops.at(-1).label] && step.stack.includes(candidate.stack.at(-1));
-      const latest = steps.slice(0, index + 1).findLast(inLoop);
+      const inLoop = (candidate) => candidate.loops?.length && loopColumns[candidate.loops.at(-1).label];
+      const onStack = (candidate) => step.stack.includes(candidate.stack.at(-1));
+      const reached = steps.slice(0, index + 1).filter(inLoop);
+      const loopIsAhead = steps.slice(index + 1).some((candidate) => inLoop(candidate) && onStack(candidate));
+      // A finished table stays after its function returns, until a running function has its own loop ahead.
+      const latest = reached.findLast(onStack) ?? (loopIsAhead ? undefined : reached.at(-1));
       panel.replaceChildren();
       if (!latest) {
         panel.append(element('p', 'object-type', 'The loop has not started.'));
@@ -1117,7 +1120,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         panel.append(element('p', 'object-type', 'Later passes appear here when they are summarized.'));
         return;
       }
-      const running = inLoop(step) && step === latest;
+      const running = step === latest;
       const current = latest.loops.at(-1).iteration;
       const parents = latest.loops.slice(0, -1).map((loop) =>
         loop.label + ' ' + loop.iteration + (loop.total ? ' of ' + loop.total : ''));
@@ -1152,8 +1155,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       viewport.append(table);
       panel.append(viewport);
       if (hasSkippedCell) panel.append(element('p', 'object-type', '– means this part did not run in that pass.'));
-      if (!running) panel.append(element('p', 'object-type', step.stack.at(-1) === latest.stack.at(-1)
-        ? 'The loop has ended.' : 'The loop is waiting for a call to finish.'));
+      const waiting = onStack(latest) && step.stack.at(-1) !== latest.stack.at(-1);
+      if (!running) panel.append(element('p', 'object-type', waiting
+        ? 'The loop is waiting for a call to finish.' : 'The loop has ended.'));
       const active = [...body.rows].findLast((row) => row.classList.contains('is-current'))
         ?? body.lastElementChild;
       const overflow = active.offsetTop + active.offsetHeight - viewport.clientHeight;

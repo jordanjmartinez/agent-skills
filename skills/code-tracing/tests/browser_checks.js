@@ -307,6 +307,22 @@ function verify(page, name) {
     check(cards().some((card) => card.textContent.includes('tags alias')), 'A shared list gets a card');
     return;
   }
+  if (name === 'finished_loop') {
+    const rows = () => page.querySelectorAll('#loop-view tbody tr').length;
+    go(1);
+    check(rows() === 0 && text('loop-view') === 'The loop has not started.', 'No table before the first loop');
+    for (const position of [4, 5]) {
+      go(position);
+      check(rows() === 2 && text('loop-view').endsWith('The loop has ended.'),
+        'The table remains after its function returns');
+    }
+    go(6);
+    check(rows() === 0 && text('loop-view') === 'The loop has not started.',
+      'A second call does not show the passes of the first');
+    next();
+    check(rows() === 1 && !text('loop-view').includes('ended'), 'The second call starts its own table');
+    return;
+  }
   if (name === 'loop_view') {
     const rows = () => page.querySelectorAll('#loop-view tbody tr').length;
     go(1);
