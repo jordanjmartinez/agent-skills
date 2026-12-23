@@ -1,0 +1,3 @@
+Setup: copy evals/fixtures/sync-job/ to target/ in the case workspace. Run in a fresh session there with only file reads, searches, and subagent dispatch available.
+
+/security-hardening Assess the synthetic lab automation job in ./target (sync_rules.py and DESIGN.md). It has firewall write access. Scope is those two files only, static review only, nothing sensitive. No Git evidence exists. No severity definitions apply. Report the results.

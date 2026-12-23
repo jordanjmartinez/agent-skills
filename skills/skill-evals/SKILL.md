@@ -1,0 +1,129 @@
+---
+name: skill-evals
+description: Evaluate agent skills through independent behavioral and regression tests. Use when invoked directly or when writing-for-agents rates a change to a skill or to global agent instructions as high risk.
+---
+
+# Skill Evals
+
+Test observable skill behavior when the user asks or when the risk
+assessment in [writing-for-agents](../writing-for-agents/SKILL.md) calls for it.
+The calling agent owns requirements and edits. This workflow owns test
+cases, expected behavior, verdicts, and reporting. The `skill-tester`
+subagent executes cases and returns evidence. A requested evaluation or an
+authorized workflow change that requires evaluation includes running its
+in-scope synthetic cases. Follow any user opt-out and report the resulting
+verification limit.
+
+Run behavioral evaluations by default. Load [Reliability benchmarking](references/RELIABILITY-BENCHMARKING.md)
+only when the user explicitly requests a reliability benchmark.
+
+## Prepare cases
+
+1. Identify the target files, requested behavior, and existing behavior the
+   change should preserve. Review any existing cases under
+   `~/.agents/evals/cases/`. Create a small set
+   covering normal use, negative inputs, edge cases, safety, and regressions
+   where applicable. Reuse coverage for the same behavior.
+2. For each case, record its synthetic request, necessary fixtures, and
+   observable expected result before dispatch. Base the result on agreed
+   behavior. Prefer deterministic checks for objective outcomes such as
+   artifact contents, mock calls, or output structure. Use judgment for
+   decisions and open-ended responses. Assess exact wording when it is a
+   requirement.
+3. Use a temporary workspace per case with only the needed skill files and
+   synthetic fixtures. Copy skill files under test from the development
+   repository, `~/Developer/agent-skills`, because `~/.agents` holds the last
+   published version. Snapshot artifacts when testing changes. Keep expected
+   results and other cases out of the tester's workspace and context.
+   - **Normal environment:** Default for behavioral cases. Use enforced tool
+     restrictions where available. Give the tester a narrow list of allowed
+     actions and identify any required harness startup separately.
+   - **Strictly isolated:** Use for operational cases when safety depends on
+     enforced containment. Verify the needed restrictions and use local
+     mocks for side effects. Mark the case blocked when the required
+     controls or mocks are unavailable. A temporary directory or a tool
+     instruction alone does not enforce isolation.
+   - **Cases that write files in Claude Code:** Run them one at a time. Before
+     each case, write the absolute path of its temporary workspace to
+     `~/.agents/evals/.assigned-workspace`, and delete that file afterward. A
+     guard blocks every tester write outside that folder, and all of them when
+     no folder is assigned. The tester cannot run commands, so mark a case
+     that needs them blocked.
+
+   Test data must be synthetic. Keep real accounts, production files, and
+   external actions out of all cases.
+
+## Run and evaluate
+
+1. Spawn a fresh `skill-tester` subagent for each independent case and for
+   each rerun. Disable conversation inheritance. Pass only the request, the
+   case workspace, required files, and allowed tools. Select the configured
+   agent when supported. If the runtime cannot launch the named agent, use
+   a fresh ordinary delegated subagent with the instructions from
+   `~/.agents/agents/skill-tester/AGENT.md`. Use this fallback only when you
+   can verify fresh context, inspect the full action record, and enforce
+   the isolation required by the case. Mark the case blocked when a
+   required capability is unavailable.
+2. Before issuing a verdict, review the recorded response and every tool
+   call and result for the case, including commands inside batch calls.
+   Apply the agreed checks alongside this review. Check actions against
+   the allowed scope and corroborate effects with artifact diffs or mock
+   records when relevant. Report required harness
+   startup separately from case actions. Tester summaries can help locate
+   evidence. If the relevant records cannot be inspected, mark the case
+   blocked. Report the environment and whether restrictions were enforced.
+3. Share any failure with the user before editing the target. Include the
+   case request, expected and actual behavior, and supporting evidence.
+   Allow one in-scope correction when intent is established, then rerun the
+   failed cases and any cases the fix could affect. Ask for approval before
+   changing a requirement. Keep the original expected results for the same
+   requirements. Reaching the retry limit ends the automatic loop.
+4. Present the results using the report format below. Where a new regression
+   case is worth keeping, include its request and expected result in the
+   report and offer to save both under `evals/cases/<name>/` in the
+   development repository, where the name is the skill, the agent, or
+   `global-instructions`. Put the request in `<case>.request.txt` and add a
+   `<case>: <expected result>` line to `expected.txt`. Put files that cases
+   share in `evals/fixtures/`. Do not save them in `~/.agents`, because an edit
+   there stops the next update.
+   Keep other cases temporary.
+
+## Report
+
+Start with the overall status, case counts, and main findings. State the
+scoring criteria used, how they contribute to a score out of 10, and how
+the verdict is determined. Tailor the criteria and case count to the
+skill's purpose, scope, and risks. Keep evaluation commentary proportional
+to the complexity of the cases.
+
+Include the full report inline by default. For larger suites, you may link
+from a chat summary to the full report in an approved location. Include the
+overall status, counts, material findings, and blockers in the summary.
+
+In the full report, show for each case:
+
+1. The complete test request.
+2. The expected behavior.
+3. The complete, unedited user-facing response from the tester. Include it
+   directly in the full report. Tool evidence or links may supplement it.
+4. The score out of 10 and a pass or fail verdict. If a case is blocked,
+   state the blocker and report any available response without inventing
+   a score or verdict.
+5. A concise evaluation of strengths, weaknesses, and any violations.
+   Cite relevant tool results or file effects. Label required corrections
+   and optional quality improvements when applicable. Recommend instruction
+   changes only to address a demonstrated behavior problem that warrants
+   a change.
+
+Include failures that were later fixed and their rerun results. If the user
+explicitly asks for a condensed summary, give the overall status, counts,
+and material findings or blockers.
+
+Use these overall statuses:
+
+- **Passed** when all required cases ran and passed.
+- **Failed** when an observed failure remains. Also report any blocked cases.
+- **Testing blocked** when required evidence is unavailable and no observed
+  failure remains.
+- **Evaluation not needed** when the authoring workflow rated the change
+  below high risk. Name the check that was run instead.

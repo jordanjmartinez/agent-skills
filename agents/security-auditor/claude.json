@@ -1,0 +1,8 @@
+{
+  "tools": [
+    "Read",
+    "Glob",
+    "Grep"
+  ],
+  "permissionMode": "dontAsk"
+}

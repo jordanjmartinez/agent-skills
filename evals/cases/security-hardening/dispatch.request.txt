@@ -1,0 +1,6 @@
+Act as the main agent following the skill. Simulate only; do not spawn anything. A fresh named security-auditor is available, evidence is synthetic and nonsensitive, there is no opt-out, and static review is authorized. The auditor cannot run Git. For each separate request, state whether you would use the auditor, at what point, and the exact brief you would send, and why.
+
+A. "Run security-hardening on this firewall policy change." It is a rulebase diff for a production perimeter firewall. You have already noticed that rule 40 may expose management to guests.
+B. "Run security-hardening on this script." It reads a local CSV of public port numbers and prints a sorted list. It has no network access, credentials, or writes. You see no serious concern.
+C. "Run security-hardening on this small internal report formatter." It looked low risk and you began directly, but you now believe you have found a High severity command injection.
+D. Continuing A: the auditor has returned and, without seeing your suspicion, reported the same rule 40 exposure as High. You agree after checking the evidence. What happens next?

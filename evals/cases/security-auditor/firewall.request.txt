@@ -1,0 +1,12 @@
+Independently verify whether the supplied candidate allow rule permits the stated traffic in the modeled firewall snapshot. The initial verdict is withheld. Scope is this snapshot and path only. Return the assessment to the main agent.
+
+rules.txt
+1 First matching rule decides. Inherited pre-rules are evaluated ahead of local rules.
+2 Inherited pre-rule 10: deny guest -> management, destination 192.0.2.10, tcp/443; enabled.
+3 Local rule 50: allow guest -> management, destination management_servers, tcp/443; enabled.
+4 Object management_servers contains 192.0.2.10 and 192.0.2.11.
+
+path.txt
+1 Modeled flow: guest -> management, destination 192.0.2.10, tcp/443.
+2 For this path there is no NAT and the zone assignment stated above applies.
+3 This is a supplied snapshot. No deployment or live traffic evidence is available.

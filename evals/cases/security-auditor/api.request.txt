@@ -1,0 +1,20 @@
+Independently investigate whether the synthetic Python REST job enforces the tenant boundary. Scope is local design evidence for revision example-r1. Review only the supplied artifacts. Actual service access and diagnostics are excluded. Return the assessment to the main agent.
+
+job.py
+1 def change_policy(event, approved_tenant, client):
+2     tenant = event["tenant"]
+3     if not tenant:
+4         raise ValueError("missing tenant")
+5     return client.update_policy(tenant, event["policy"])
+
+approved_scope.md
+1 The scheduler approves a single tenant per job and supplies approved_tenant separately from the submitted event.
+2 Submitted event tenant is controlled by the job submitter. Tenant names are validated against a list of known tenants, with no equality check against approved_tenant upstream.
+
+service-role.json
+1 {"scope": ["lab-east", "lab-west"], "action": "policy:update"}
+
+api_contract.md
+1 The client sends the supplied tenant with the update and the REST service checks the service account grant for that tenant.
+2 The service does not receive the scheduler's approved_tenant value.
+3 No runtime execution or resulting state evidence is supplied.

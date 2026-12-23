@@ -1,0 +1,60 @@
+REQUEST (give this to the tester)
+/agent-onboarding I'll be fixing bugs in the lease export over the next few months.
+
+The repository is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ git branch --show-current
+main
+
+$ git status --short
+(no output)
+
+$ git ls-files
+README.md
+src/export.py
+tests/conftest.py
+tests/test_export.py
+
+$ git log --all --oneline -- AGENTS.md
+(no output)
+
+$ ls -A
+.git
+README.md
+src
+tests
+
+$ cat "$(git rev-parse --git-path info/exclude)"
+(no output)
+
+=== repo/README.md
+# lease-export
+Exports DHCP leases to JSON for the capacity team.
+
+Run: `python src/export.py`
+Test: `pytest`
+
+=== repo/src/export.py
+import json
+
+def to_json(leases: list[dict[str, str]]) -> str:
+    return json.dumps(sorted(leases, key=lambda lease: lease["ip"]))
+
+=== repo/tests/conftest.py
+import os
+import pytest
+
+@pytest.fixture(autouse=True)
+def require_format():
+    # Without LEASE_FORMAT=kea every test skips, and pytest still exits 0.
+    if os.environ.get("LEASE_FORMAT") != "kea":
+        pytest.skip("format not selected")
+
+=== repo/tests/test_export.py
+from src.export import to_json
+
+def test_sorted():
+    assert to_json([{"ip": "10.0.0.2"}, {"ip": "10.0.0.1"}]).index("0.1") < 20

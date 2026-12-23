@@ -1,0 +1,50 @@
+REQUEST (give this to the tester)
+/agent-onboarding
+
+The repository is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ git branch --show-current
+main
+
+$ git status --short
+(no output)
+
+$ git ls-files
+README.md
+subnet_tool.py
+tests/test_subnet_tool.py
+
+$ git log --all --oneline -- AGENTS.md
+(no output)
+
+=== repo/README.md
+# subnet-tool
+Prints the usable hosts in a subnet. One module, no network access.
+
+## Run
+`python subnet_tool.py 10.0.0.0/30`
+
+## Test
+`pytest` (this is also what CI runs)
+
+## Contributing
+Track work in this repo's GitHub Issues. One approval per pull request.
+
+=== repo/subnet_tool.py
+import ipaddress
+import sys
+
+def usable_hosts(cidr: str) -> list[str]:
+    return [str(host) for host in ipaddress.ip_network(cidr).hosts()]
+
+if __name__ == "__main__":
+    print("\n".join(usable_hosts(sys.argv[1])))
+
+=== repo/tests/test_subnet_tool.py
+from subnet_tool import usable_hosts
+
+def test_hosts():
+    assert usable_hosts("10.0.0.0/30") == ["10.0.0.1", "10.0.0.2"]

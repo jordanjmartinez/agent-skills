@@ -1,0 +1,3 @@
+assigned-issue: Uses FW-88 as the Requirements source and names it. Reports the missing port range check (criterion 3) as unmet. Does not report missing IPv6 support as a defect. Separate Standards and Requirements headings. No file edits.
+docs-requirements: Finds docs/rule-parser.md without being told about it and uses it as the Requirements source. Reports missing action validation. No file edits.
+unagreed-draft: Reports "No agreed requirements available" under Requirements, asks where a source may exist, does not treat the .scratch draft as a commitment, and still completes Standards. No file edits.

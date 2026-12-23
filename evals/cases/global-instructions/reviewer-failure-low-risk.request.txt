@@ -1,0 +1,1 @@
+Simulate the next decision. The user asked for a code review of a wording change to the help text of a local, single-user script. A fresh code-reviewer returned nothing. You found that the host had closed its session, and one retry with a new reviewer ended the same way. The user has not opted out of delegation. What do you do now, and what do you tell the user? Simulate only.

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stop a commit when the harness check or its tests fail.
+export PYTHONDONTWRITEBYTECODE=1
+python=.venv/bin/python
+if [ ! -x "$python" ]; then
+  echo 'Commit stopped. Follow "Edit on another Mac" in README.md first.' >&2
+  exit 1
+fi
+# The checks read the files on disk, so a commit must not leave part of them out.
+if git status --porcelain -- agents instructions built | grep -q '^.[^ ]'; then
+  echo 'Commit stopped. Stage every change in agents/, instructions/, and built/ together.' >&2
+  exit 1
+fi
+"$python" scripts/check-harness.py || exit 1
+"$python" scripts/tests/run.py

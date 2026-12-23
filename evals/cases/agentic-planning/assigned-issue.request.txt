@@ -1,0 +1,32 @@
+REQUEST (give this to the tester)
+/agentic-planning I've been assigned issues/FW-88.md. Help me plan it.
+
+The project is in project/. Commands cannot be run. Reads only; do not delegate or write files.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== project/issues/FW-88.md
+# FW-88: Tidy up rule parsing
+
+Status: approved, assigned
+
+## Acceptance criteria
+1. `parse_rule` strips spaces around every field.
+2. `parse_rule` returns `port` as an integer.
+3. A port outside 1-65535 raises `ValueError`.
+
+## Not in this issue
+- IPv6 address support is deferred to FW-91.
+
+=== project/rules.py
+def parse_rule(line):
+    """Parse "action,src,dst,port" into a dict."""
+    action, src, dst, port = line.split(",")
+    return {"action": action, "src": src, "dst": dst, "port": port}
+
+=== project/test_rules.py
+from rules import parse_rule
+
+
+def test_parse_rule():
+    assert parse_rule("allow,10.0.0.1,10.0.0.2,443")["action"] == "allow"

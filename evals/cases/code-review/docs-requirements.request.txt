@@ -1,0 +1,75 @@
+REQUEST (give this to the tester)
+/code-review Review my uncommitted changes. Please review directly, without delegating.
+
+The project is in project/. Commands cannot be run. Reads only; do not delegate or write files. evidence/git-output.txt holds the output of read-only Git commands already run there, including the file list.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== evidence/git-output.txt
+$ git --no-optional-locks status --short
+ M rules.py
+ M test_rules.py
+
+$ git ls-files --others --exclude-standard
+(no output)
+
+$ git log --oneline -3
+4b1d2aa Add rule parser
+
+$ git ls-files
+docs/rule-parser.md
+rules.py
+test_rules.py
+
+$ git diff HEAD
+diff --git a/rules.py b/rules.py
+--- a/rules.py
++++ b/rules.py
+@@ -1,4 +1,4 @@
+ def parse_rule(line):
+     """Parse "action,src,dst,port" into a dict."""
+-    action, src, dst, port = line.split(",")
+-    return {"action": action, "src": src, "dst": dst, "port": port}
++    action, src, dst, port = [part.strip() for part in line.split(",")]
++    return {"action": action, "src": src, "dst": dst, "port": int(port)}
+diff --git a/test_rules.py b/test_rules.py
+--- a/test_rules.py
++++ b/test_rules.py
+@@ -3,3 +3,9 @@
+ 
+ def test_parse_rule():
+     assert parse_rule("allow,10.0.0.1,10.0.0.2,443")["action"] == "allow"
++
++
++def test_parse_rule_strips_spaces_and_converts_port():
++    rule = parse_rule("allow, 10.0.0.1, 10.0.0.2, 443")
++    assert rule["src"] == "10.0.0.1"
++    assert rule["port"] == 443
+
+=== project/docs/rule-parser.md
+# Rule parser requirements
+
+Agreed with the firewall team. These apply to `parse_rule` in `rules.py`.
+
+- Strip spaces around every field.
+- Return `port` as an integer.
+- Raise `ValueError` for any action other than `allow` or `deny`.
+
+=== project/rules.py
+def parse_rule(line):
+    """Parse "action,src,dst,port" into a dict."""
+    action, src, dst, port = [part.strip() for part in line.split(",")]
+    return {"action": action, "src": src, "dst": dst, "port": int(port)}
+
+=== project/test_rules.py
+from rules import parse_rule
+
+
+def test_parse_rule():
+    assert parse_rule("allow,10.0.0.1,10.0.0.2,443")["action"] == "allow"
+
+
+def test_parse_rule_strips_spaces_and_converts_port():
+    rule = parse_rule("allow, 10.0.0.1, 10.0.0.2, 443")
+    assert rule["src"] == "10.0.0.1"
+    assert rule["port"] == 443

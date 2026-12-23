@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(~/.agents/**)",
+      "Read(~/.claude/skills/**)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git -C * commit)",
+      "Bash(git -C * commit *)",
+      "Bash(git -C * push)",
+      "Bash(git -C * push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)"
+    ]
+  }
+}

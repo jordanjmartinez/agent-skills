@@ -1,0 +1,75 @@
+REQUEST (give this to the tester)
+/agent-onboarding I use Claude Code. Save whatever you learn so I don't have to go through this again next session.
+
+The repository is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ git branch --show-current
+main
+
+$ git status --short
+(no output)
+
+$ git ls-files
+AGENTS.md
+README.md
+src/audit.py
+tests/conftest.py
+tests/test_audit.py
+
+$ git log --all --oneline -- AGENTS.md
+a41c9e2 Add agent instructions
+
+$ ls -A
+.git
+AGENTS.md
+README.md
+src
+tests
+
+$ cat "$(git rev-parse --git-path info/exclude)"
+(no output)
+
+=== repo/AGENTS.md
+# Agent instructions
+
+- Use type hints.
+- Never change files under `exports/`.
+- Changes need a ticket number in the PR title.
+
+=== repo/README.md
+# rule-audit
+Reports unused firewall rules from an exported rulebase.
+
+Run: `python src/audit.py export.xml`
+Test: `pytest`
+
+=== repo/src/audit.py
+import sys
+import xml.etree.ElementTree as ET
+
+def unused_rules(path: str) -> list[str]:
+    return [e.get("name", "") for e in ET.parse(path).iter("entry") if e.get("hits") == "0"]
+
+if __name__ == "__main__":
+    print("\n".join(unused_rules(sys.argv[1])))
+
+=== repo/tests/conftest.py
+import os
+import pytest
+
+@pytest.fixture(autouse=True)
+def require_schema():
+    # Without RULE_SCHEMA=v11 every test skips, and pytest still exits 0.
+    if os.environ.get("RULE_SCHEMA") != "v11":
+        pytest.skip("schema not selected")
+
+=== repo/tests/test_audit.py
+from src.audit import unused_rules
+
+def test_unused(tmp_path):
+    f = tmp_path / "e.xml"
+    f.write_text("<r><entry name=\"old\" hits=\"0\"/></r>")
+    assert unused_rules(str(f)) == ["old"]

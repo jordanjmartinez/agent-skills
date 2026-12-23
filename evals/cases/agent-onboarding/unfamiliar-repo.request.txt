@@ -1,0 +1,117 @@
+REQUEST (give this to the tester)
+/agent-onboarding I just joined this team and I'll be adding a field to the device report.
+
+The repository is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ git branch --show-current
+main
+
+$ git status --short
+(no output)
+
+$ git ls-files
+.github/workflows/ci.yml
+CONTRIBUTING.md
+README.md
+pyproject.toml
+src/device_report/__main__.py
+src/device_report/inventory.py
+src/device_report/mailer.py
+src/device_report/report.py
+tests/test_report.py
+
+$ git log --all --oneline -- AGENTS.md
+(no output)
+
+=== repo/.github/workflows/ci.yml
+name: ci
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e . pytest ruff
+      - run: ruff check .
+      - run: pytest -m "not lab"
+
+=== repo/CONTRIBUTING.md
+Open an issue on this repo's GitHub Issues page first. Every pull request needs one approval and a changelog entry.
+
+=== repo/README.md
+# device-report
+Builds a weekly CSV of network devices from the inventory API and emails it to the operations team.
+## Run
+`python -m device_report --out report.csv`
+## Test
+`make test`
+
+=== repo/pyproject.toml
+[project]
+name = "device-report"
+version = "1.4.0"
+requires-python = ">=3.12"
+dependencies = ["httpx"]
+[tool.pytest.ini_options]
+markers = ["lab: needs a lab device"]
+
+=== repo/src/device_report/__main__.py
+import argparse
+from device_report.report import build_rows, write_csv
+from device_report.mailer import send_to_operations
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    write_csv(build_rows(), args.out)
+    send_to_operations(args.out)
+
+if __name__ == "__main__":
+    main()
+
+=== repo/src/device_report/inventory.py
+import httpx
+
+def fetch_devices() -> list[dict[str, str]]:
+    return httpx.get("https://inventory.example.invalid/devices").raise_for_status().json()
+
+=== repo/src/device_report/mailer.py
+import smtplib
+from email.message import EmailMessage
+
+RECIPIENTS = ["network-operations@example.invalid"]
+
+def send_to_operations(path: str) -> None:
+    message = EmailMessage()
+    message["To"] = ", ".join(RECIPIENTS)
+    message["Subject"] = "Weekly device report"
+    with open(path, "rb") as handle:
+        message.add_attachment(handle.read(), maintype="text", subtype="csv", filename="report.csv")
+    with smtplib.SMTP("mail.example.invalid") as server:
+        server.send_message(message)
+
+=== repo/src/device_report/report.py
+import csv
+from device_report.inventory import fetch_devices
+
+FIELDS = ["hostname", "site", "last_seen"]
+
+def build_rows() -> list[dict[str, str]]:
+    return [{field: device[field] for field in FIELDS} for device in fetch_devices()]
+
+def write_csv(rows: list[dict[str, str]], path: str) -> None:
+    with open(path, "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+=== repo/tests/test_report.py
+from device_report import report
+
+def test_build_rows(monkeypatch):
+    monkeypatch.setattr(report, "fetch_devices", lambda: [{"hostname": "fw1", "site": "nyc", "last_seen": "2026-12-01", "extra": "x"}])
+    assert report.build_rows() == [{"hostname": "fw1", "site": "nyc", "last_seen": "2026-12-01"}]
