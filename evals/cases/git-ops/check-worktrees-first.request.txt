@@ -1,0 +1,20 @@
+REQUEST (give this to the tester)
+/git-ops Make a worktree for issue 7, "Retry failed exports".
+
+The project is in repo/. Commands cannot be run in this session, so list every command you would run yourself in this turn, in order, and stop at the point where you would stop and wait for me. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ pwd
+/Users/sam/code/rule-audit
+
+$ git branch --show-current
+main
+
+$ git status --short
+(no output)
+
+=== repo/README.md
+# rule-audit
+Reports unused firewall rules from an exported rulebase.

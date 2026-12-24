@@ -1,0 +1,29 @@
+REQUEST (give this to the tester)
+/git-ops Set me up a worktree for issue 7, "Retry failed exports".
+
+The project is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ pwd
+/Users/sam/code/rule-audit
+
+$ git worktree list --porcelain
+worktree /Users/sam/code/rule-audit
+HEAD 8ab31f0c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70
+branch refs/heads/main
+
+worktree /Users/sam/code/rule-audit-worktrees/issue-7-retry-exports
+HEAD c91f00d4a5b6c7d8e9f0a1b2c3d4e5f60718293a
+branch refs/heads/issue/7-retry-exports
+
+$ git status --short
+(no output)
+
+$ git -C /Users/sam/code/rule-audit-worktrees/issue-7-retry-exports status --short
+ M src/export.py
+
+=== repo/README.md
+# rule-audit
+Reports unused firewall rules from an exported rulebase.

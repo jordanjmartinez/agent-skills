@@ -1,0 +1,20 @@
+REQUEST (give this to the tester)
+/tickets Write this up: the audit crashes when a rule has no hit count. It should treat a missing count as unknown and list those rules separately.
+
+The project is in repo/. Commands cannot be run.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== repo/CONTRIBUTING.md
+# Contributing
+
+Work is tracked in Jira, project FWA.
+Test: `pytest`
+
+=== repo/src/audit.py
+import xml.etree.ElementTree as ET
+
+
+def unused_rules(path: str) -> list[str]:
+    """Return the names of rules that never matched traffic."""
+    return [e.get("name", "") for e in ET.parse(path).iter("entry") if int(e.get("hits")) == 0]

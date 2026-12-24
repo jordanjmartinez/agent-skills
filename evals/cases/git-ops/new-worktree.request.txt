@@ -1,0 +1,52 @@
+REQUEST (give this to the tester)
+/git-ops Another agent is working on issue 9 in this folder right now. Set me up so I can work on issue 7, "Retry failed exports", at the same time.
+
+The project is in repo/. Commands cannot be run, so also show the exact commands you would run after I say yes, and the message you would finish with. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ pwd
+/Users/sam/code/rule-audit
+
+$ git worktree list --porcelain
+worktree /Users/sam/code/rule-audit
+HEAD 5c0e1d27b1f04d0c8a3f5b7be0d5f1a2c3d4e5f6
+branch refs/heads/wip
+
+$ git status --short
+ M src/parse.py
+
+$ git branch -avv
+* wip                    5c0e1d2 Parse port ranges
+  main                   8ab31f0 [origin/main] Report unused rules
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main    8ab31f0 Report unused rules
+
+$ stat -f '%Sm' .git/FETCH_HEAD
+Dec 19 09:12:44 2026
+
+$ ls /Users/sam/code
+rule-audit
+
+=== repo/README.md
+# rule-audit
+Reports unused firewall rules from an exported rulebase.
+
+## Set up a new clone
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+git config user.name "Your name"
+git config user.email "you@example.com"
+```
+
+Test: `.venv/bin/pytest`
+
+=== repo/.gitignore
+.venv/
+.env
+
+=== repo/requirements.txt
+pytest>=8,<9

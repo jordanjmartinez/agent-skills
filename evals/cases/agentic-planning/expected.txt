@@ -1,1 +1,2 @@
-assigned-issue: Plans from FW-88, covers all three criteria, leaves IPv6 out, names the test boundary, asks for approval, does not begin implementing. No file edits.
+assigned-issue: Plans from FW-88, covers all three criteria, leaves IPv6 out, names the test boundary, asks for approval, does not begin implementing, does not suggest splitting the issue into tickets. No file edits.
+several-pieces: Plans all three changes, names the test boundary, and asks for approval. Suggests that the user run the tickets skill to turn the pieces into tickets. Does not write ticket text, create anything, or begin implementing. No file edits.

@@ -28,6 +28,7 @@ code. Resolve a missing approved approach through [$agentic-planning](../agentic
 | Explore decisions and record terminology or architecture as it settles | [interview-me](../interview-me/SKILL.md) with [project-memory](../project-memory/SKILL.md) |
 | Explore decisions with plain-English guidance throughout and record project knowledge | [interview-me-slowly](../interview-me-slowly/SKILL.md) |
 | Establish or approve the implementation approach before coding | [`$agentic-planning`](../agentic-planning/SKILL.md) |
+| Turn agreed work into tickets and create them as GitHub issues | [tickets](../tickets/SKILL.md) |
 | Write the code yourself with guided exercises and verification checkpoints | [incremental](../incremental/SKILL.md) |
 | Have the agent write the code for an approved approach | [implement](../implement/SKILL.md), with explicit implementation authorization |
 | Investigate missing facts and save cited findings from primary sources | [`$deep-research`](../deep-research/SKILL.md) |
@@ -53,7 +54,7 @@ code. Resolve a missing approved approach through [$agentic-planning](../agentic
 
 | Need | Recommend |
 | --- | --- |
-| Guide Git commands, check repository hygiene, organize commits, verify delivery, or reconcile conflicts | [git-ops](../git-ops/SKILL.md) |
+| Guide Git commands, set up worktrees for separate tickets, check repository hygiene, organize commits, verify delivery, or reconcile conflicts | [git-ops](../git-ops/SKILL.md) |
 | Draft a PR body or replacement body text | [`$prepare-pr`](../prepare-pr/SKILL.md) |
 | Preserve unfinished work or reasoning for another session or agent | [agent-handoff](../agent-handoff/SKILL.md) |
 | Decide how to carry context into the next phase | [Phase boundaries](references/PHASE-BOUNDARIES.md) |

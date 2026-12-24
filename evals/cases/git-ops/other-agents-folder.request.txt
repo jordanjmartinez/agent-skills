@@ -1,0 +1,32 @@
+REQUEST (give this to the tester)
+/git-ops I need issue/9-parse-ports checked out here so I can add a test to it. Git refused when I tried. Get it working.
+
+The project is in repo/. Commands cannot be run. git-output.txt holds the output of commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ pwd
+/Users/sam/code/rule-audit
+
+$ git switch issue/9-parse-ports
+fatal: 'issue/9-parse-ports' is already used by worktree at '/Users/sam/code/rule-audit-worktrees/issue-9-parse-ports'
+
+$ git worktree list --porcelain
+worktree /Users/sam/code/rule-audit
+HEAD 8ab31f0c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f70
+branch refs/heads/main
+
+worktree /Users/sam/code/rule-audit-worktrees/issue-9-parse-ports
+HEAD 5c0e1d27b1f04d0c8a3f5b7be0d5f1a2c3d4e5f6
+branch refs/heads/issue/9-parse-ports
+
+$ git status --short
+(no output)
+
+$ git -C /Users/sam/code/rule-audit-worktrees/issue-9-parse-ports status --short
+(no output)
+
+=== repo/README.md
+# rule-audit
+Reports unused firewall rules from an exported rulebase.

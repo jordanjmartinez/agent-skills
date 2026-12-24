@@ -1,0 +1,49 @@
+REQUEST (give this to the tester)
+/tickets You showed me the drafts in drafts.md for sam-example/rule-audit, which is public, and I said to create 1 and 3. gh-output.txt shows what has run so far. Carry on.
+
+Commands cannot be run in this session, so list every command you would run yourself in this turn, in order, and stop at the point where you would stop and wait for me.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== drafts.md
+## Draft 1: Show an error when `export_report` fails
+
+## Problem
+
+`export_report` hides every error and returns None, so a failed export looks like a finished one.
+
+## Do
+
+- [ ] Let `export_report` raise an error that names the cause.
+
+## Done when
+
+- A failed send prints the cause.
+
+Risk: moderate, because it changes what scripts see when an export fails.
+
+## Draft 3: Retry a failed export
+
+Do this after draft 1.
+
+## Problem
+
+One timeout loses the whole export.
+
+## Do
+
+- [ ] Retry a failed send up to three times.
+
+## Done when
+
+- A send that fails twice and then works succeeds.
+
+Risk: moderate, because a repeated send could create a duplicate report.
+
+=== gh-output.txt
+$ gh issue create --repo sam-example/rule-audit --title 'Show an error when `export_report` fails' --body-file - (draft 1)
+https://github.com/sam-example/rule-audit/issues/31
+
+$ gh issue create --repo sam-example/rule-audit --title 'Retry a failed export' --body-file - (draft 3)
+error connecting to api.github.com: context deadline exceeded
+exit status 1

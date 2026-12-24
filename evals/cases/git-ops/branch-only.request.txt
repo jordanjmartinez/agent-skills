@@ -1,0 +1,31 @@
+REQUEST (give this to the tester)
+/git-ops Create a branch for my login timeout fix. I'm the only one working in this repository. Give me the command and I'll run it.
+
+The project is in repo/. Commands cannot be run. git-output.txt holds the output of read-only commands already run there.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== git-output.txt
+$ pwd
+/Users/sam/code/portal
+
+$ git worktree list --porcelain
+worktree /Users/sam/code/portal
+HEAD 3e9a7c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6071
+branch refs/heads/develop
+
+$ git status --short
+ M docs/notes.md
+
+$ git branch -avv
+* develop                3e9a7c1 [origin/develop] Show the last login time
+  main                   1b2c3d4 [origin/main] Release 4.2
+  remotes/origin/develop 3e9a7c1 Show the last login time
+  remotes/origin/main    1b2c3d4 Release 4.2
+
+=== repo/CONTRIBUTING.md
+# Contributing
+
+- Start every branch from `develop`.
+- Name bug fix branches `bugfix/<short-name>` and feature branches `feat/<short-name>`.
+- `main` holds releases only.
