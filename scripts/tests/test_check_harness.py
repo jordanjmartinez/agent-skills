@@ -20,6 +20,8 @@ class CheckHarnessTests(TestCase):
         self.write("agents/helper/claude.json", "{}")
         self.write("agents/helper/copilot.json", "{}")
         self.write_skill("alpha", manual=True, codex_manual=True)
+        self.write("evals/cases/alpha/first.request.txt", "Do the first thing.\n")
+        self.write("evals/cases/alpha/expected.txt", "first: Does the first thing.\n")
         self.run_script("build.py")
 
     def write(self, relative_path: str, content: str) -> None:
@@ -114,6 +116,64 @@ class CheckHarnessTests(TestCase):
         (self.root / "skills/beta/agents/openai.yaml").unlink()
 
         self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
+
+    def test_reports_a_request_without_an_expected_result(self) -> None:
+        self.write("evals/cases/alpha/second.request.txt", "Do the second thing.\n")
+
+        self.assert_problem("alpha/second: has a request but no expected result")
+
+    def test_reports_an_expected_result_without_a_request(self) -> None:
+        self.write(
+            "evals/cases/alpha/expected.txt",
+            "first: Does the first thing.\nsecond: Does the second thing.\n",
+        )
+
+        self.assert_problem("alpha/second: has an expected result but no request")
+
+    def test_accepts_every_expected_result_label(self) -> None:
+        self.write("evals/cases/alpha/second.request.txt", "Do the second thing.\n")
+        self.write("evals/cases/alpha/third.request.txt", "Do the third thing.\n")
+        self.write(
+            "evals/cases/alpha/expected.txt",
+            "all cases: Changes no file.\n"
+            "first: Does the first thing.\n"
+            "\n"
+            "second, voice: Uses short sentences.\n"
+            "second, technical: Names the cause.\n"
+            "third (skill in effect: implement): Does the third thing.\n",
+        )
+
+        result = self.run_script("check-harness.py")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_does_not_count_a_line_without_a_colon_as_a_case_result(self) -> None:
+        self.write("evals/cases/alpha/expected.txt", "first, does the first thing\n")
+
+        self.assert_problem("alpha/first: has a request but no expected result")
+        self.assert_problem("alpha/first, does the first thing: has an expected result but no request")
+
+    def test_does_not_count_a_shared_line_as_a_case_result(self) -> None:
+        self.write("evals/cases/alpha/expected.txt", "all cases: Changes no file.\n")
+
+        self.assert_problem("alpha/first: has a request but no expected result")
+
+    def test_reports_a_request_in_a_folder_without_expected_results(self) -> None:
+        (self.root / "evals/cases/alpha/expected.txt").unlink()
+
+        self.assert_problem("alpha/first: has a request but no expected result")
+
+    def test_reports_a_missing_cases_folder(self) -> None:
+        shutil.rmtree(self.root / "evals/cases")
+
+        self.assert_problem("evals/cases is missing")
+
+    def test_ignores_loose_files_beside_the_case_folders(self) -> None:
+        self.write("evals/cases/.DS_Store", "")
+
+        result = self.run_script("check-harness.py")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_explains_the_setup_when_the_packages_are_missing(self) -> None:
         result = self.run_script("check-harness.py", python=APPLE_PYTHON)

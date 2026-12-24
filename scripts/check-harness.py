@@ -9,6 +9,7 @@ until you run ~/.agents/update.sh. To check those, run:
   python3 ~/.agents/scripts/install.py check
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+CASES_DIR = ROOT / "evals" / "cases"
+REQUEST_SUFFIX = ".request.txt"
+SHARED_LABEL = "all cases"
 # The other scripts need packages that are installed only in this environment.
 HARNESS_PYTHON = ROOT / ".venv" / "bin" / "python"
 PYTHON = HARNESS_PYTHON if HARNESS_PYTHON.exists() else Path(sys.executable)
@@ -49,6 +53,44 @@ def run_script(name: str, *arguments: str) -> list[str]:
     return [line for line in (result.stdout + result.stderr).splitlines() if line]
 
 
+def read_expected_cases(expected_file: Path) -> set[str]:
+    """Return the case that each line names, leaving out lines shared by all cases.
+
+    A label can add a detail after the case name, such as "revise, voice:" or
+    "revise (skill in effect: implement):". A line without a colon has no label,
+    so the whole line is returned and gets reported as a case with no request.
+    """
+    if not expected_file.exists():
+        return set()
+    lines = expected_file.read_text(encoding="utf-8").splitlines()
+    names: set[str] = set()
+    for line in lines:
+        if ":" in line:
+            names.add(re.split(r",| \(|:", line)[0])
+        elif line.strip():
+            names.add(line)
+    return names - {SHARED_LABEL}
+
+
+def find_unpaired_cases() -> list[str]:
+    """Return a problem for each saved case that is missing one of its two parts."""
+    if not CASES_DIR.is_dir():
+        return ["evals/cases is missing"]
+
+    problems: list[str] = []
+    for folder in sorted(path for path in CASES_DIR.iterdir() if path.is_dir()):
+        requests = {
+            path.name.removesuffix(REQUEST_SUFFIX)
+            for path in folder.glob(f"*{REQUEST_SUFFIX}")
+        }
+        expected = read_expected_cases(folder / "expected.txt")
+        for case in sorted(requests - expected):
+            problems.append(f"{folder.name}/{case}: has a request but no expected result")
+        for case in sorted(expected - requests):
+            problems.append(f"{folder.name}/{case}: has an expected result but no request")
+    return problems
+
+
 def main() -> int:
     if not ready_for_editing():
         print(SETUP_HELP, file=sys.stderr)
@@ -59,6 +101,7 @@ def main() -> int:
             "validate-harness.py", "--skills-dir", str(SKILLS_DIR)
         ),
         "Built files": lambda: run_script("build.py", "--check"),
+        "Saved test cases": find_unpaired_cases,
     }
     failed = False
     for title, check in checks.items():
