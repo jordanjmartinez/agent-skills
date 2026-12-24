@@ -32,9 +32,10 @@ only when the user explicitly requests a reliability benchmark.
    requirement.
 3. Use a temporary workspace per case with only the needed skill files and
    synthetic fixtures. Copy skill files under test from the development
-   repository, `~/Developer/agent-skills`, because `~/.agents` holds the last
-   published version. Snapshot artifacts when testing changes. Keep expected
-   results and other cases out of the tester's workspace and context.
+   repository, because the live copy holds the last published version.
+   [Skill mechanics](../writing-for-agents/references/SKILL-MECHANICS.md#where-to-make-a-change)
+   says where each copy is. Snapshot artifacts when testing changes. Keep
+   expected results and other cases out of the tester's workspace and context.
    - **Normal environment:** Default for behavioral cases. Use enforced tool
      restrictions where available. Give the tester a narrow list of allowed
      actions and identify any required harness startup separately.
@@ -80,13 +81,12 @@ only when the user explicitly requests a reliability benchmark.
    requirements. Reaching the retry limit ends the automatic loop.
 4. Present the results using the report format below. Where a new regression
    case is worth keeping, include its request and expected result in the
-   report and offer to save both under `evals/cases/<name>/` in the
-   development repository, where the name is the skill, the agent, or
-   `global-instructions`. Put the request in `<case>.request.txt` and add a
-   `<case>: <expected result>` line to `expected.txt`. Put files that cases
-   share in `evals/fixtures/`. Do not save them in `~/.agents`, because an edit
-   there stops the next update.
-   Keep other cases temporary.
+   report and offer to save both under `evals/cases/<name>/`, where the name
+   is the skill, the agent, or `global-instructions`. Put the request in
+   `<case>.request.txt` and add a `<case>: <expected result>` line to
+   `expected.txt`. Put files that cases share in `evals/fixtures/`. Before
+   saving, read [Where to make a change](../writing-for-agents/references/SKILL-MECHANICS.md#where-to-make-a-change)
+   and follow its steps. Keep other cases temporary.
 
 ## Report
 

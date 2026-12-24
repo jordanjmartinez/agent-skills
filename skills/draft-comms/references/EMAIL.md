@@ -39,29 +39,32 @@ email application supplies them.
 ## Output
 
 Return a `Subject:` line, a blank line, greeting, body, and closing. Leave
-blank lines between paragraphs. Return only the email, with the separate save
-failure exception below.
+blank lines between paragraphs. Return only the email, except for the separate
+save report described below.
 
 ## Save email preferences
 
+Save when the skill owner explicitly asks to remember or revise a writing
+preference or save an example for future emails. This covers save-only
+requests and saves requested alongside a draft.
+
+Before saving, read [Where to make a change](../../writing-for-agents/references/SKILL-MECHANICS.md#where-to-make-a-change)
+and follow its steps. It says which copy to edit, how to check the change, and
+what must still happen before new emails use it.
+
 Update only the **Email preferences** section of
-`skills/draft-comms/references/VOICE.md` in the development repository,
-`~/Developer/agent-skills`, when the skill owner explicitly asks to remember
-or revise a writing preference or save an example for future emails. Do not
-edit the copy in `~/.agents`, because an edit there stops the next update. If
-the development repository is missing, report that the save failed and why. This covers save-only requests and
-saves requested alongside a draft. Read the current file first. Update the
-existing preference if it covers the same choice and preserve unrelated
+`skills/draft-comms/references/VOICE.md`. Read the current file first. Update
+the existing preference if it covers the same choice and preserve unrelated
 entries. Save general writing preferences and fictional or anonymized
-examples. The repository is public, so keep confidential work details and
-other private information out of the file.
+examples. Keep confidential work details and other private information out of
+the file.
 
 Use the environment's supported permission workflow if the write requires
-approval. Verify the change before reporting it as saved. For a save-only
-request, briefly confirm a successful update and say that it applies to new
-emails after a push and `~/.agents/update.sh`. If a requested save fails,
-report it. When a draft accompanies the save, keep any failure report
-separate from the copy-ready email.
+approval. Verify the change before reporting it as saved. Then briefly report
+what was saved, the result of the harness check, and each step still needed
+before new emails use it. If the save fails, including because there is no
+development repository, report that and why. When a draft accompanies the save,
+keep this report separate from the copy-ready email.
 
 ## Golden examples
 

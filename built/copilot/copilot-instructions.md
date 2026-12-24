@@ -1,4 +1,4 @@
-<!-- Generated file. To change it, edit instructions/ in the agent-skills development repository, then build, push, and run ~/.agents/update.sh. -->
+<!-- Generated file. To change it, edit instructions/ in the agent-skills development repository and follow "Make a change" in its README. -->
 
 # Global Agent Instructions
 

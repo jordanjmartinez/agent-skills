@@ -25,14 +25,15 @@ AGENT_SUFFIXES = {"claude": ".md", "codex": ".toml", "copilot": ".agent.md"}
 AGENT_FIELDS = {"name", "description", "developer_instructions"}
 NOTE = (
     "<!-- Generated file. To change it, edit instructions/ in the agent-skills "
-    "development repository, then build, push, and run ~/.agents/update.sh. -->\n\n"
+    'development repository and follow "Make a change" in its README. -->\n\n'
 )
 
 
 def build_instructions(host: str) -> str:
     """Join the shared rules with the host's own section, if it has one."""
     sources = [ROOT / "instructions" / "shared.md"]
-    host_source = ROOT / "instructions" / f"{host}.md"
+    # Not "claude.md": macOS ignores letter case, so Claude Code would load it as CLAUDE.md.
+    host_source = ROOT / "instructions" / f"{host}-only.md"
     if host_source.exists():
         sources.append(host_source)
 

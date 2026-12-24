@@ -13,9 +13,9 @@ In each affected runtime, verify that the skill is available when named and that
 
 ## Where to make a change
 
-The harness has two copies. Make every lasting change in the development repository, `~/Developer/agent-skills`. Every runtime reads the live copy, `~/.agents`, which changes only when the user runs `~/.agents/update.sh`. That command stops when it finds edits in the live copy.
+The harness has two copies. Make every lasting change in the development repository, `~/Developer/agent-skills`. Every runtime reads the live copy, `~/.agents`, which changes only when the user runs `~/.agents/update.sh`. Do not edit the live copy, because that command stops when it finds edits there.
 
-1. Edit the source in the development repository: `skills/`, `agents/`, `instructions/`, `settings/`, or `CODING-STANDARDS.md`. If this Mac has no development repository, offer to set one up from "Edit on another Mac" in the README, and wait for the answer.
+1. Edit the source in the development repository: `skills/`, `agents/`, `instructions/`, `settings/`, `evals/`, or `CODING-STANDARDS.md`. If this Mac has no development repository, offer to set one up from "Edit on another Mac" in the README, and wait for the answer.
 2. After a change to `agents/` or `instructions/`, run `.venv/bin/python scripts/build.py`. It writes the files under `built/`, which are never edited by hand.
 3. Run `.venv/bin/python scripts/check-harness.py`.
 4. Tell the user that the change goes live after a commit, a push, and `~/.agents/update.sh`. Each of those needs their authorization. The repository is public, so keep private details out of it.

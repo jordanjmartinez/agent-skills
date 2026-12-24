@@ -15,7 +15,7 @@ class BuildTests(TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.write("instructions/shared.md", "# Shared rules\n")
-        self.write("instructions/claude.md", "## Claude only\n")
+        self.write("instructions/claude-only.md", "## Claude only\n")
         self.write("agents/helper/AGENT.md", AGENT)
         self.write("agents/helper/claude.json", '{"tools": ["Read"]}')
         self.write("agents/helper/codex.toml", "[features]\napps = false\n")

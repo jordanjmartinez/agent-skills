@@ -5,7 +5,7 @@ description: Use when writing or editing skills, AGENTS.md, CLAUDE.md, or compan
 
 # Writing for Agents
 
-When changing the shared harness (its skills, agents, or global instructions), work in the development repository, `~/Developer/agent-skills`. Leave the live copy in `~/.agents` alone. Read [Skill mechanics](references/SKILL-MECHANICS.md) first for that workflow, invocation settings, and runtime differences.
+Before changing the shared harness (its skills, agents, or global instructions), read [Skill mechanics](references/SKILL-MECHANICS.md). It says which of the two copies to edit and the steps that make a change live, including the harness check. It also covers invocation settings and runtime differences.
 
 ## Behavioral testing
 
@@ -15,7 +15,7 @@ Match testing to the change. Assess what it affects, how much it alters behavior
 | --- | --- | --- |
 | **High** | Approval, safety, or data-handling rules; permission to edit, run, or send; a new skill; a change several skills rely on | Run [skill-evals](../skill-evals/SKILL.md) for the agreed behavior and the behavior to preserve |
 | **Moderate** | What one skill does, when it starts, or what it returns | Try the changed behavior on a realistic request in an affected tool |
-| **Low** | Wording, formatting, links, or paths that keep the same meaning | Run `.venv/bin/python scripts/check-harness.py` in the development repository |
+| **Low** | Wording, formatting, links, or paths that keep the same meaning | The harness check is enough |
 
 Judge the effect, not the length of the edit or the name of the skill. When two levels seem to fit, use the higher one. Run the harness check for every level. Apply the same assessment to global instructions.
 

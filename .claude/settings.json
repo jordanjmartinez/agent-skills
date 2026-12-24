@@ -1,0 +1,3 @@
+{
+  "claudeMdExcludes": ["**/built/claude/CLAUDE.md"]
+}

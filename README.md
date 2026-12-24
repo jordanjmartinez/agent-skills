@@ -110,6 +110,7 @@ git push
 | `agents/` | Shared instructions for each custom agent, plus settings for each host |
 | `instructions/` | Global instructions: `shared.md` for every host, plus additions for one host |
 | `settings/` | Permission rules for Claude Code |
+| `.claude/` | Claude Code settings for this repository only. They stop it from loading `built/claude/CLAUDE.md` as a second copy of your global instructions |
 | `CODING-STANDARDS.md` | The coding standards that every agent reads |
 | `built/` | Generated from `agents/` and `instructions/`. Do not edit |
 | `evals/` | Saved test cases for skills and agents. See [evals/README.md](./evals/README.md) |
