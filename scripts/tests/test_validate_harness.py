@@ -166,6 +166,14 @@ class ValidateHarnessTests(TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_accepts_encoded_characters_in_a_heading_link(self) -> None:
+        self.write_valid_skill("alpha", "[Coffee](references/guide.md#caf%C3%A9)\n")
+        self.write_document("alpha/references/guide.md", "# Café\n")
+
+        result = self.run_validator()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_reports_misplaced_companions_and_preserves_runtime_assets(self) -> None:
         self.write_valid_skill("alpha", "[Runner](scripts/runner.sh)\n")
         misplaced = self.write_document("alpha/guide.md", "# Guide\n")

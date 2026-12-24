@@ -10,10 +10,12 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from runpy import run_path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 ROOT = Path(__file__).resolve().parents[2]
+INSTALLER = ROOT / "scripts/install.py"
 PUBLISHED = (
     ".gitignore", "CODING-STANDARDS.md", "install.sh", "update.sh",
     "agents", "built", "evals", "instructions", "scripts", "settings", "skills",
@@ -384,6 +386,23 @@ class InstallStopsTests(HarnessTestCase):
         self.assertIn(".codex/AGENTS.md", result.stderr)
 
 
+class ApplyPlanTests(TestCase):
+    """Call apply_plan directly, because a run cannot be paused between planning and writing."""
+
+    def test_keeps_a_file_that_changed_after_planning(self) -> None:
+        installer = run_path(str(INSTALLER))
+        path = Path(self.enterContext(TemporaryDirectory())) / "AGENTS.md"
+        for case, seen in {"edited": b"Old version\n", "created": None}.items():
+            with self.subTest(case=case):
+                path.write_bytes(b"Mine\n")
+                plan = installer["HostPlan"](write={path: b"New version\n"}, seen={path: seen})
+
+                with self.assertRaisesRegex(installer["InstallError"], "changed during the install"):
+                    installer["apply_plan"](plan)
+
+                self.assertEqual(path.read_bytes(), b"Mine\n")
+
+
 class UpdateTests(HarnessTestCase):
     def setUp(self) -> None:
         super().setUp()
@@ -441,6 +460,20 @@ class UpdateTests(HarnessTestCase):
         self.assertFalse(os.path.lexists(self.home / ".claude/skills/caveman"))
         self.assertFalse((self.home / ".codex/agents/skill-tester.toml").exists())
         self.assertTrue(mine.is_file())
+
+    def test_retiring_a_skill_keeps_a_link_that_the_user_changed(self) -> None:
+        mine = self.home / "my-skills/caveman"
+        self.write(mine / "SKILL.md", "Mine\n")
+        link = self.home / ".claude/skills/caveman"
+        link.unlink()
+        link.symlink_to(mine)
+        shutil.rmtree(self.development / "skills/caveman")
+        self.publish("Retire a skill")
+
+        self.assert_succeeds(self.update())
+
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), str(mine))
 
     def test_an_update_with_nothing_new(self) -> None:
         self.assert_succeeds(self.update())

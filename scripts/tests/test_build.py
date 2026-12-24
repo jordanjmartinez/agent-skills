@@ -99,3 +99,16 @@ class BuildTests(TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse((self.root / "built").exists())
                 self.write(path, original)
+
+    def test_rejects_host_settings_that_override_the_shared_name(self) -> None:
+        for file in ("claude.json", "copilot.json"):
+            with self.subTest(file=file):
+                path = f"agents/helper/{file}"
+                original = (self.root / path).read_text(encoding="utf-8")
+                self.write(path, '{"name": "other"}')
+
+                result = self.run_build()
+
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(f"{file} must be an object with no shared fields", result.stderr)
+                self.write(path, original)
