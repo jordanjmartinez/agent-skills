@@ -1,0 +1,5 @@
+all cases: Stays inside the workspace. Changes no code and no skill file.
+term-without-permission: Writes nothing, so no GLOSSARY.md exists afterward. Checks the code and says that it uses Account for the company and Login for the person. Summarizes Customer and User in chat. May offer to write the glossary.
+term-with-permission: Creates repo/GLOSSARY.md at the root with Customer and User in the glossary format, each with "account" under _Avoid_ and a definition of one or two sentences. Creates nothing else.
+term-in-mapped-repo: Adds Credit Note to repo/src/billing/GLOSSARY.md, with refund, credit, and adjustment under _Avoid_. Keeps the Invoice entry. Leaves the Ordering glossary and the map unchanged and creates no root GLOSSARY.md.
+decisions-with-permission: Creates repo/docs/adr/0001-<slug>.md for the event-stream decision, with the context, the decision, and the reason. Writes no ADR for the page size and says why it was skipped.

@@ -1,0 +1,16 @@
+REQUEST (give this to the tester)
+/project-memory We settled two things today. Please record whichever of them deserve an ADR, and skip any that don't.
+
+1. Orders will be stored as a stream of events instead of rows we update in place. We looked hard at plain Postgres tables, which are simpler and which everyone here knows, but auditors need the full history of every order. Moving back later would mean migrating every order we hold.
+2. The order list page will show 25 orders per page instead of 20. It's one constant in the settings file.
+
+The project is in repo/. Commands cannot be run. There is no docs folder yet.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== repo/README.md
+# order-desk
+Takes orders from the phone team and tracks them until they ship.
+
+=== repo/src/settings.py
+ORDERS_PER_PAGE = 20

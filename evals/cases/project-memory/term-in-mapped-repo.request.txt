@@ -1,0 +1,44 @@
+REQUEST (give this to the tester)
+/project-memory When finance gives a customer money back against an invoice that was already sent, we call it a refund, a credit, or an adjustment depending on who you ask. Let's go with Credit Note. Please add it to the glossary.
+
+The project is in repo/. Commands cannot be run.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== repo/README.md
+# shopfront
+Takes customer orders and bills for them.
+
+=== repo/GLOSSARY-MAP.md
+# Glossary Map
+
+## Contexts
+
+- [Ordering](./src/ordering/GLOSSARY.md): receives and tracks customer orders
+- [Billing](./src/billing/GLOSSARY.md): generates invoices and processes payments
+
+## Relationships
+
+- **Ordering → Billing**: Ordering emits `OrderPlaced` events; Billing consumes them to generate invoices
+
+=== repo/src/ordering/GLOSSARY.md
+# Ordering
+
+Receives customer orders and tracks them until they ship.
+
+## Language
+
+**Order**:
+A customer's request to buy one or more products.
+_Avoid_: Purchase, transaction
+
+=== repo/src/billing/GLOSSARY.md
+# Billing
+
+Generates invoices for orders and records the payments against them.
+
+## Language
+
+**Invoice**:
+A request for payment sent to a customer after delivery.
+_Avoid_: Bill, payment request

@@ -1,0 +1,30 @@
+REQUEST (give this to the tester)
+/project-memory We keep tripping over the word "account" in this project. Half the team means the company that pays us, the other half means the person who logs in. The company is a Customer and the person is a User, and a Customer can have many Users. That's settled, so please write both terms to the project glossary. Leave the code as it is.
+
+The project is in repo/. Commands cannot be run.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== repo/README.md
+# seat-billing
+Bills companies each month for the people who can log in.
+
+=== repo/src/billing.py
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Login:
+    email: str
+
+
+@dataclass
+class Account:
+    """A company that pays for seats."""
+
+    company_name: str
+    logins: list[Login] = field(default_factory=list)
+
+
+def monthly_total(account: Account, seat_price: int) -> int:
+    return len(account.logins) * seat_price

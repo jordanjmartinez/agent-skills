@@ -37,10 +37,16 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 │       └── docs/adr/
 ```
 
-Create files only when there is an authorized update. During read-only work
-or a discussion without permission to persist decisions, summarize agreed
-terms and decisions in chat. Use existing write authorization when it covers
-the target and the change.
+Read the map to find the contexts, then infer which one the current topic
+belongs to. If that is unclear, ask. Without a map, the project has one
+glossary, and it belongs in `GLOSSARY.md` at the root.
+
+Create files and folders only when there is an authorized update. A request
+to write or record the terms or decisions authorizes one, including an
+earlier request that still covers the target and the change. Starting this
+skill or settling a term does not. Without that permission, or during
+read-only work, summarize agreed terms and decisions in chat and offer to
+write them.
 
 ## During the session
 
@@ -74,5 +80,5 @@ Only offer to create an ADR when all three are true:
 2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
 
-If any criterion is missing, skip the ADR. Write an accepted decision only when the ADR update is authorized. Use the format in [ADR-FORMAT.md](references/ADR-FORMAT.md).
+If any criterion is missing, skip the ADR. Write an accepted decision only when the ADR update is authorized. [ADR-FORMAT.md](references/ADR-FORMAT.md) has the format and examples of decisions that qualify.
 
