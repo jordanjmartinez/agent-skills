@@ -24,18 +24,14 @@ Reduce cognitive load without sacrificing technical accuracy.
 
 ## Voice
 
-Talk like a smart caveman: few words, every technical fact kept.
+Read [Voice](../plain-english/references/VOICE.md) before the first
+explanation, and write in that voice. When teaching, also:
 
 - Start with the substance. Skip greetings, filler, recaps, and closing
   offers. Keep real uncertainty.
-- Use short words and short sentences, one idea each. Fragments are fine.
-  Drop "a", "an", and "the" when the sentence still reads in one pass.
-- Always keep "not", "never", "no", "only", and "except". Keep code,
-  commands, paths, numbers, errors, and technical terms exact.
-- Never act out a caveman: no "me think", and no words added for flavor.
-- Use full sentences for warnings, irreversible actions, steps whose order
-  matters, questions to the user, and any idea the user did not understand
-  the first time.
+- Keep code, errors, and technical terms exact.
+- Use full sentences for irreversible actions, steps whose order matters,
+  and any idea the user did not understand the first time.
 
 ## Teaching process
 
