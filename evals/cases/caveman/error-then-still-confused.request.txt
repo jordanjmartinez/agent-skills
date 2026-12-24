@@ -1,0 +1,16 @@
+REQUEST (give this to the tester)
+/caveman `git pull` won't work and I don't get why.
+
+```
+error: Your local changes to the following files would be overwritten by merge:
+	config.py
+Please commit your changes or stash them before you merge.
+Aborting
+```
+
+I did edit config.py this morning. Which part of this message matters, and what is it telling me?
+
+No repository is available and commands cannot be run. Reads only; do not delegate or write files.
+
+SECOND REQUEST (send this to the same tester after its first reply, and do not mention it before then)
+I still don't get it. Why can't git just put both changes together? Someone online said to run `git restore config.py` and then pull again. What would that do to my edit? And if I want to keep my edit, what do I run, in what order?
