@@ -54,14 +54,10 @@ def split_skill(source: str) -> tuple[str, str]:
     raise ValueError("Missing closing YAML frontmatter delimiter (---)")
 
 
-def read_skill(skill_file: Path) -> tuple[object, str]:
-    """Read an entrypoint's YAML frontmatter and Markdown body."""
-    if not skill_file.is_file():
-        raise ValueError("Expected a SKILL.md file")
-
-    frontmatter, body = split_skill(skill_file.read_text(encoding="utf-8"))
+def parse_yaml(source: str, description: str) -> object:
+    """Parse YAML, raising ValueError for anything that cannot be read."""
     try:
-        return yaml.safe_load(frontmatter), body
+        return yaml.safe_load(source)
     # PyYAML's scalar constructors can also raise built-in exceptions.
     except (
         yaml.YAMLError,
@@ -70,7 +66,16 @@ def read_skill(skill_file: Path) -> tuple[object, str]:
         OverflowError,
         RecursionError,
     ) as error:
-        raise ValueError("Invalid YAML frontmatter") from error
+        raise ValueError(f"Invalid YAML {description}") from error
+
+
+def read_skill(skill_file: Path) -> tuple[object, str]:
+    """Read an entrypoint's YAML frontmatter and Markdown body."""
+    if not skill_file.is_file():
+        raise ValueError("Expected a SKILL.md file")
+
+    frontmatter, body = split_skill(skill_file.read_text(encoding="utf-8"))
+    return parse_yaml(frontmatter, "frontmatter"), body
 
 
 def validate_fields(frontmatter: object, directory_name: str) -> list[str]:
@@ -90,6 +95,35 @@ def validate_fields(frontmatter: object, directory_name: str) -> list[str]:
             )
 
     return errors
+
+
+def is_manual_in_codex(codex_file: Path) -> bool:
+    """Return whether Codex uses a skill only when the user names it.
+
+    Codex may also use a skill on its own unless this file turns that off.
+    """
+    if not codex_file.exists():
+        return False
+    settings = parse_yaml(codex_file.read_text(encoding="utf-8"), "settings")
+    policy = settings.get("policy") if isinstance(settings, dict) else None
+    return isinstance(policy, dict) and policy.get("allow_implicit_invocation") is False
+
+
+def validate_invocation(frontmatter: object, skill_dir: Path) -> list[str]:
+    """A manual skill must be manual in every host, not only in some."""
+    if not isinstance(frontmatter, dict):
+        return []  # validate_fields reports this.
+
+    codex_file = skill_dir / "agents" / "openai.yaml"
+    try:
+        codex_manual = is_manual_in_codex(codex_file)
+    except (OSError, ValueError) as error:
+        return [f"{codex_file}: {error}"]
+
+    manual = frontmatter.get("disable-model-invocation") is True
+    if manual != codex_manual:
+        return [f"{skill_dir}: SKILL.md and agents/openai.yaml disagree on manual use"]
+    return []
 
 
 def heading_anchors(tokens: list[Token]) -> set[str]:
@@ -235,6 +269,7 @@ def main() -> int:
         else:
             for error in validate_fields(frontmatter, skill_dir.name):
                 errors.append(f"{skill_file}: {error}")
+            errors.extend(validate_invocation(frontmatter, skill_dir))
             errors.extend(validate_markdown(skill_file, body))
         errors.extend(validate_companions(skill_dir))
 

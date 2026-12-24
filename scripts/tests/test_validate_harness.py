@@ -191,6 +191,9 @@ class ValidateHarnessTests(TestCase):
             "---\nname: alpha\ndescription: |\n  First line.\n  Second line.\n"
             "disable-model-invocation: true\n---\n\n# Alpha\n---\n",
         )
+        self.write_document(
+            "alpha/agents/openai.yaml", "policy:\n  allow_implicit_invocation: false\n"
+        )
 
         result = self.run_validator()
 
@@ -236,6 +239,15 @@ class ValidateHarnessTests(TestCase):
                 self.assertEqual(
                     result.stderr, f"{skill_file}: Invalid YAML frontmatter\n"
                 )
+
+    def test_reports_codex_settings_that_are_not_valid_yaml(self) -> None:
+        self.write_valid_skill("alpha")
+        settings = self.write_document("alpha/agents/openai.yaml", "policy: [\n")
+
+        result = self.run_validator()
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, f"{settings}: Invalid YAML settings\n")
 
     def test_rejects_frontmatter_that_is_not_a_mapping(self) -> None:
         for content in ("", "- alpha\n", "alpha\n"):

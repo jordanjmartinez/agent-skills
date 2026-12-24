@@ -9,7 +9,6 @@ until you run ~/.agents/update.sh. To check those, run:
   python3 ~/.agents/scripts/install.py check
 """
 
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -50,35 +49,16 @@ def run_script(name: str, *arguments: str) -> list[str]:
     return [line for line in (result.stdout + result.stderr).splitlines() if line]
 
 
-def check_invocation_settings() -> list[str]:
-    """A manual skill must be manual in every host, not only in some."""
-    problems: list[str] = []
-    for skill_dir in sorted(entry for entry in SKILLS_DIR.iterdir() if entry.is_dir()):
-        skill_text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-        frontmatter = skill_text.split("\n---", maxsplit=1)[0]
-        codex_file = skill_dir / "agents" / "openai.yaml"
-        codex_text = codex_file.read_text(encoding="utf-8") if codex_file.exists() else ""
-
-        manual = re.search(r"^disable-model-invocation: *true", frontmatter, re.M)
-        codex_manual = re.search(r"allow_implicit_invocation: *false", codex_text)
-        if bool(manual) != bool(codex_manual):
-            problems.append(
-                f"{skill_dir.name}: SKILL.md and agents/openai.yaml disagree on manual use"
-            )
-    return problems
-
-
 def main() -> int:
     if not ready_for_editing():
         print(SETUP_HELP, file=sys.stderr)
         return 2
 
     checks = {
-        "Skill files and links": lambda: run_script(
+        "Skill files, links, and settings": lambda: run_script(
             "validate-harness.py", "--skills-dir", str(SKILLS_DIR)
         ),
         "Built files": lambda: run_script("build.py", "--check"),
-        "Manual and automatic settings": check_invocation_settings,
     }
     failed = False
     for title, check in checks.items():

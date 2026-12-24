@@ -85,6 +85,15 @@ class CheckHarnessTests(TestCase):
 
         self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
 
+    def test_compares_the_values_that_yaml_reads(self) -> None:
+        self.write_skill("beta", manual=True, codex_manual=False)
+        self.write(
+            "skills/beta/SKILL.md",
+            "---\nname: beta\ndescription: Example\ndisable-model-invocation: True\n---\nBody\n",
+        )
+
+        self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
+
     def test_explains_the_setup_when_the_packages_are_missing(self) -> None:
         result = self.run_script("check-harness.py", python=APPLE_PYTHON)
 
