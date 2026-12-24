@@ -5,14 +5,17 @@ GitHub. The environment holds only Apple's tools, as on a new Mac, so the
 installer runs on Apple's Python and never sees the real home folder.
 """
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
 from runpy import run_path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = ROOT / "scripts/install.py"
@@ -401,6 +404,102 @@ class ApplyPlanTests(TestCase):
                     installer["apply_plan"](plan)
 
                 self.assertEqual(path.read_bytes(), b"Mine\n")
+
+
+class RetiredAfterPlanningTests(TestCase):
+    """Call plan_host and install directly, because a run cannot be paused between them."""
+
+    def setUp(self) -> None:
+        self.home = Path(self.enterContext(TemporaryDirectory())).resolve()
+        # Set only HOME, so a variable such as CODEX_HOME cannot lead to the real host folders.
+        self.enterContext(patch.dict(os.environ, {"HOME": str(self.home)}, clear=True))
+        self.installer = run_path(str(INSTALLER))
+
+    def plan_retired_file(self) -> tuple[Path, dict, object]:
+        """Return an unedited file that the plan will remove, with its record and plan."""
+        agent = self.home / ".codex/agents/retired.toml"
+        agent.parent.mkdir(parents=True)
+        agent.write_bytes(b"Published\n")
+        files = {str(agent): [hashlib.sha256(b"Published\n").hexdigest()]}
+        record = {"codex": self.installer["HostRecord"](str(self.home / ".codex"), files=files)}
+        return agent, record, self.plan("codex", record, agent)
+
+    def plan_retired_link(self) -> tuple[Path, dict, object]:
+        """Return an unchanged skill link that the plan will remove, with its record and plan."""
+        link = self.home / ".claude/skills/retired"
+        published = self.home / ".agents/skills/retired"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(published)
+        links = {str(link): str(published)}
+        record = {"claude": self.installer["HostRecord"](str(self.home / ".claude"), links=links)}
+        return link, record, self.plan("claude", record, link)
+
+    def plan(self, host: str, record: dict, retired: Path) -> object:
+        plan = self.installer["plan_host"](host, record[host])
+        self.assertEqual(plan.problems, [])
+        self.assertIn(retired, plan.remove)
+        return plan
+
+    def assert_install_stops(self, host: str, plan: object, record: dict, changed: Path) -> None:
+        reason = re.escape(f"{changed} changed during the install")
+        with self.assertRaisesRegex(self.installer["InstallError"], reason):
+            self.installer["install"]({host: plan}, record)
+
+    def test_keeps_a_retired_file_that_was_edited(self) -> None:
+        agent, record, plan = self.plan_retired_file()
+
+        agent.write_bytes(b"Mine\n")
+
+        self.assert_install_stops("codex", plan, record, agent)
+        self.assertEqual(agent.read_bytes(), b"Mine\n")
+        # The saved record must still know the file, so that the next run keeps it too.
+        saved = self.installer["load_record"]()
+        next_plan = self.installer["plan_host"]("codex", saved["codex"])
+        self.assertEqual(
+            next_plan.problems, [f"{agent} is no longer in the harness, but it was edited by hand"]
+        )
+
+    def test_keeps_a_retired_file_that_was_edited_while_others_were_written(self) -> None:
+        agent, record, plan = self.plan_retired_file()
+        replace = os.replace
+
+        def replace_then_edit(source: str, destination: Path) -> None:
+            replace(source, destination)
+            if destination in plan.write:
+                agent.write_bytes(b"Mine\n")
+
+        with patch("os.replace", replace_then_edit):
+            self.assert_install_stops("codex", plan, record, agent)
+
+        self.assertEqual(agent.read_bytes(), b"Mine\n")
+
+    def test_keeps_a_link_that_replaced_a_retired_file(self) -> None:
+        agent, record, plan = self.plan_retired_file()
+        # The content still matches, so only the link itself shows the change.
+        moved = agent.rename(self.home / "mine.toml")
+        agent.symlink_to(moved)
+
+        self.assert_install_stops("codex", plan, record, agent)
+        self.assertEqual(os.readlink(agent), str(moved))
+
+    def test_keeps_a_retired_skill_link_that_was_changed(self) -> None:
+        link, record, plan = self.plan_retired_link()
+        mine = self.home / "my-skills/retired"
+
+        link.unlink()
+        link.symlink_to(mine)
+
+        self.assert_install_stops("claude", plan, record, link)
+        self.assertEqual(os.readlink(link), str(mine))
+
+    def test_keeps_a_file_that_replaced_a_retired_skill_link(self) -> None:
+        link, record, plan = self.plan_retired_link()
+
+        link.unlink()
+        link.write_bytes(b"Mine\n")
+
+        self.assert_install_stops("claude", plan, record, link)
+        self.assertEqual(link.read_bytes(), b"Mine\n")
 
 
 class UpdateTests(HarnessTestCase):

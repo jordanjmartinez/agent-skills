@@ -27,7 +27,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,7 +66,8 @@ class HostPlan:
     # The content seen while planning, or None for a missing file.
     seen: Dict[Path, Optional[bytes]] = field(default_factory=dict)
     link: Dict[Path, Path] = field(default_factory=dict)
-    remove: List[Path] = field(default_factory=list)
+    # Each retired path, with the file content or link target seen while planning.
+    remove: Dict[Path, Union[bytes, str]] = field(default_factory=dict)
     # Everything this host should have afterward, for the record.
     files: Dict[Path, bytes] = field(default_factory=dict)
     links: Dict[Path, Path] = field(default_factory=dict)
@@ -175,6 +176,13 @@ def read_existing(path: Path, folder: Path) -> Optional[bytes]:
     return path.read_bytes()
 
 
+def read_retired(path: Path) -> Union[bytes, str, None]:
+    """Return a link's target, a file's content, or None for anything else."""
+    if path.is_symlink():
+        return os.readlink(path)
+    return path.read_bytes() if path.is_file() else None
+
+
 def unwritable_parent(path: Path) -> Optional[str]:
     """Explain why the path cannot be created, replaced, or removed, if it cannot."""
     parent = path.parent
@@ -215,10 +223,12 @@ def plan_files(plan: HostPlan, host: str, folder: Path, record: HostRecord) -> N
         path = Path(name)
         if path in plan.files or not os.path.lexists(name):
             continue
-        if path.is_symlink() or not path.is_file() or digest(path.read_bytes()) not in digests:
+        # Read once, so the content checked here is the content compared before removal.
+        current = read_retired(path)
+        if not isinstance(current, bytes) or digest(current) not in digests:
             plan.problems.append(f"{path} is no longer in the harness, but it was edited by hand")
             continue
-        plan.remove.append(path)
+        plan.remove[path] = current
 
 
 def plan_skill_links(plan: HostPlan, folder: Path, record: HostRecord) -> None:
@@ -245,7 +255,7 @@ def plan_skill_links(plan: HostPlan, folder: Path, record: HostRecord) -> None:
         path = Path(name)
         still_ours = path.is_symlink() and os.readlink(name) == target_name
         if path not in plan.links and still_ours:
-            plan.remove.append(path)
+            plan.remove[path] = target_name
 
 
 def add_missing_rules(settings: Any, wanted: Dict[str, List[str]]) -> bool:
@@ -319,7 +329,9 @@ def apply_plan(plan: HostPlan) -> None:
     for path, target in plan.link.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.symlink_to(target)
-    for path in plan.remove:
+    for path, seen in plan.remove.items():
+        if read_retired(path) != seen:
+            raise InstallError(f"{path} changed during the install")
         path.unlink()
 
 
