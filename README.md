@@ -99,10 +99,12 @@ From the development repository:
 ```bash
 .venv/bin/python scripts/build.py           # after a change to agents/ or instructions/
 .venv/bin/python scripts/check-harness.py
-git add -A && git commit                    # also runs the check and every test
+git add -A && git commit                    # also runs the check and every test on what you staged
 git push
 ~/.agents/update.sh                         # makes the change live on this Mac
 ```
+
+The commit hook checks the content you staged, not the files on disk. It does not warn about changes you left unstaged unless a check fails without them.
 
 | Source | What it holds |
 | --- | --- |

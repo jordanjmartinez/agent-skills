@@ -10,9 +10,10 @@ import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from unittest import TestSuite, defaultTestLoader
+from unittest import TestLoader, TestSuite
 
-TESTS_DIR = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
+TEST_FOLDERS = (ROOT / "scripts/tests", ROOT / "skills/code-tracing/tests")
 GROUP_SIZE = 4
 
 
@@ -35,10 +36,10 @@ def group_tests(names: list[str]) -> list[list[str]]:
     ]
 
 
-def run_group(names: list[str]) -> subprocess.CompletedProcess[str]:
+def run_group(folder: Path, names: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-B", "-m", "unittest", "-q", *names],
-        cwd=TESTS_DIR,
+        cwd=folder,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -47,21 +48,29 @@ def run_group(names: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def main() -> int:
-    names = test_names(defaultTestLoader.discover(str(TESTS_DIR)))
-    if defaultTestLoader.errors:
-        print("\n".join(defaultTestLoader.errors), file=sys.stderr)
-        return 1
-    if not names:
-        print("No tests were found", file=sys.stderr)
-        return 1
+    folders: list[Path] = []
+    groups: list[list[str]] = []
+    for folder in TEST_FOLDERS:
+        # Some Python versions keep using a loader's first folder, so make a new one.
+        loader = TestLoader()
+        names = test_names(loader.discover(str(folder)))
+        if loader.errors:
+            print("\n".join(loader.errors), file=sys.stderr)
+            return 1
+        if not names:
+            print(f"No tests were found in {folder}", file=sys.stderr)
+            return 1
+        folder_groups = group_tests(names)
+        groups += folder_groups
+        folders += [folder] * len(folder_groups)
 
     # Leave one core free so the computer stays usable.
     workers = max(1, (os.cpu_count() or 2) - 1)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(run_group, group_tests(names)))
+        results = list(pool.map(run_group, folders, groups))
 
     failures = [result.stdout for result in results if result.returncode != 0]
-    print("\n".join(failures) if failures else f"OK       All {len(names)} tests")
+    print("\n".join(failures) if failures else f"OK       All {sum(map(len, groups))} tests")
     return 1 if failures else 0
 
 
