@@ -94,6 +94,27 @@ class CheckHarnessTests(TestCase):
 
         self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
 
+    def test_reads_codex_settings_as_yaml(self) -> None:
+        self.write(
+            "skills/alpha/agents/openai.yaml",
+            "policy:\n  allow_implicit_invocation: False\n",
+        )
+
+        result = self.run_script("check-harness.py")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reports_a_skill_that_is_manual_only_in_codex(self) -> None:
+        self.write_skill("beta", manual=False, codex_manual=True)
+
+        self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
+
+    def test_reports_a_manual_skill_without_codex_settings(self) -> None:
+        self.write_skill("beta", manual=True, codex_manual=True)
+        (self.root / "skills/beta/agents/openai.yaml").unlink()
+
+        self.assert_problem("beta: SKILL.md and agents/openai.yaml disagree")
+
     def test_explains_the_setup_when_the_packages_are_missing(self) -> None:
         result = self.run_script("check-harness.py", python=APPLE_PYTHON)
 
