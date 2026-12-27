@@ -41,6 +41,8 @@ A case passes only when all its criteria pass.
 
 **Stop delivery on anything but a pass.** Do not commit, push, publish, or make the change live. You may keep fixing it within the approved scope. The user can accept a specific result as an exception after seeing it. Keep its verdict, and record it as an accepted exception.
 
+**Report before a second correction.** When a required check still fails after one correction, report before trying another. Say what already works, what the failure did in practice, and whether it has happened outside tests. Give the user the realistic choices: another fix, a narrower change, enforcement by a tool, or accepting it as a recorded exception. Recommend one based on practical risk. Do not recommend accepting a failure whose own effect is high risk. Judge the failure, not the risk level of the change. An accepted failure is still reported as a failure.
+
 **Run the old version as a baseline.** First compare the old and new files that the tester can read. If none differ, skip the baseline, because the new run already tests the old version. Otherwise, use the same request and fixtures:
 
 - High risk: run the old version once for each case.
