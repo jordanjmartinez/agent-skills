@@ -205,7 +205,9 @@ compaction, or abandonment of the session on your own.
   namespaced entry shown by `/skills` for a same-named synced skill.
 - When delegating, use the Agent tool with the named native persona when
   available. For independent or blinded work, use a fresh named subagent
-  and pass only its brief and permitted evidence. Use the shared persona
+  and pass only its brief and permitted evidence. A subagent also receives
+  the user's latest message, so it is not fully blind. For high-risk skill
+  tests, use separate sessions as `skill-evals` describes. Use the shared persona
   in `~/.agents/agents/<name>/AGENT.md` for the source instructions.
 - Give read-only reviewers Git evidence in the brief or as an accessible
   artifact. Their native allowlists cover reads and search. The test

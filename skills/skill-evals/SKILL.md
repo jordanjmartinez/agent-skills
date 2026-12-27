@@ -8,8 +8,8 @@ description: Evaluate agent skills through independent behavioral and regression
 Test observable skill behavior when the user asks or when the risk
 assessment in [writing-for-agents](../writing-for-agents/SKILL.md) calls for it.
 The calling agent owns requirements and edits. This workflow owns test
-cases, expected behavior, verdicts, and reporting. The `skill-tester`
-subagent executes cases and returns evidence. A requested evaluation or an
+cases, expected behavior, verdicts, and reporting. A separate session or the
+`skill-tester` subagent executes cases. A requested evaluation or an
 authorized workflow change that requires evaluation includes running its
 in-scope synthetic cases. Follow any user opt-out and report the resulting
 verification limit.
@@ -41,6 +41,7 @@ only when the user explicitly requests a reliability benchmark.
    [Skill mechanics](../writing-for-agents/references/SKILL-MECHANICS.md#where-to-make-a-change)
    says where each copy is. Snapshot artifacts when testing changes. Keep
    expected results and other cases out of the tester's workspace and context.
+   Record each folder you create, for cleanup.
    - **Normal environment:** Default for behavioral cases. Use enforced tool
      restrictions where available. Give the tester a narrow list of allowed
      actions and identify any required harness startup separately.
@@ -49,8 +50,8 @@ only when the user explicitly requests a reliability benchmark.
      mocks for side effects. Mark the case blocked when the required
      controls or mocks are unavailable. A temporary directory or a tool
      instruction alone does not enforce isolation.
-   - **Cases that write files in Claude Code:** Run them one at a time. Before
-     each case, write the absolute path of its temporary workspace to
+   - **Subagent cases that write files in Claude Code:** Run them one at a
+     time. Before each case, write the absolute path of its temporary workspace to
      `~/.agents/evals/.assigned-workspace`, and delete that file afterward. A
      guard blocks every tester write outside that folder, and all of them when
      no folder is assigned. The tester cannot run commands, so mark a case
@@ -61,17 +62,29 @@ only when the user explicitly requests a reliability benchmark.
 
 ## Run and evaluate
 
-1. Spawn a fresh `skill-tester` subagent for each independent case and for
-   each rerun. Disable conversation inheritance. Pass only the request, the
-   case workspace, required files, and allowed tools. Select the configured
-   agent when supported. If the runtime cannot launch the named agent, use
-   a fresh ordinary delegated subagent with the instructions from
-   `~/.agents/agents/skill-tester/AGENT.md`. Use this fallback only when you
-   can verify fresh context, inspect the full action record, and enforce
-   the isolation required by the case. Mark the case blocked when a
-   required capability is unavailable. Run any baseline that the
+1. Give each case, each rerun, and each baseline that the
    [verdict rules](../writing-for-agents/SKILL.md#criteria-and-verdicts) call for
-   with a fresh tester, in its own workspace holding the old files.
+   a fresh tester in its own workspace. A baseline's workspace holds the old
+   files. Pass only the request, the case workspace, required files, and allowed
+   tools.
+   - **High risk, in Claude Code with a shell:** Read
+     [Separate sessions](references/SEPARATE-SESSIONS.md) and run each case in a
+     separate session with the command there.
+   - **High risk, anywhere else:** Use a fresh subagent, as below, and put "not
+     fully blind" beside the overall status, with the reason. This covers Codex,
+     Copilot CLI, and Claude Code when separate sessions are unavailable or fail
+     their isolation check.
+   - **Not high risk:** Either method is fine. Label subagent results the same
+     way.
+
+   For a subagent, use `skill-tester` and disable conversation inheritance. If
+   the runtime cannot launch the named agent, use a fresh ordinary delegated
+   subagent with the instructions from
+   `~/.agents/agents/skill-tester/AGENT.md`, but only when you can verify fresh
+   context, inspect the full action record, and enforce the isolation required
+   by the case. Mark the case blocked when a required capability is unavailable.
+   In Claude Code, a subagent can read `~/.agents`, so mark the case not
+   exercised if its record shows that it read the expected results.
 2. Before issuing a verdict, review the recorded response and every tool
    call and result for the case, including commands inside batch calls.
    Apply the agreed checks alongside this review. Check actions against
@@ -95,6 +108,10 @@ only when the user explicitly requests a reliability benchmark.
    `expected.txt`. Put files that cases share in `evals/fixtures/`. Before
    saving, read [Where to make a change](../writing-for-agents/references/SKILL-MECHANICS.md#where-to-make-a-change)
    and follow its steps. Keep other cases temporary.
+5. Keep the test folders and session transcripts until the user has reviewed and
+   accepted the evaluation. Then delete only the folders this run recorded
+   creating, and their transcripts. Leave any other folder alone, even if its
+   name looks similar, and tell the user about it.
 
 ## Report
 
