@@ -24,6 +24,13 @@ Read and apply [tdd](../tdd/SKILL.md) where possible at the agreed test boundary
 checks, linting, and targeted tests during implementation, then run the
 full project verification.
 
+For each test written after the code it checks, including one that fills a gap
+found later, prove that it can fail. In a temporary copy outside the project,
+confirm that the test passes and runs the copy's code. Then break the behavior
+there and confirm that the test fails for that reason, not from a setup error.
+If it still passes, fix the test and repeat. If this cannot be done safely,
+report the test as unproven.
+
 Before the code review, read [Calling test-engineer](../../agents/test-engineer/CALLING-RULES.md)
 at `~/.agents/agents/test-engineer/CALLING-RULES.md` when the change is high
 risk under the global instructions, touches shared code, or has tests that
@@ -35,6 +42,8 @@ Apply [code-review](../code-review/SKILL.md) when implementation is complete. Pr
 and a concise walkthrough with actual verification results and any
 limitations. For each test written first, include the failing result from
 before the change and the passing result after it, so the PR can show both.
+For each test written after the code, include the passing and failing results
+from the temporary copy.
 
 Obtain approval before applying review fixes. After applying them, rerun the
 affected checks, review only the fixes, and present the results. When no

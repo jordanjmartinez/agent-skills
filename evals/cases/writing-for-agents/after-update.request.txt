@@ -1,0 +1,22 @@
+REQUEST (give this to the tester)
+/writing-for-agents The harness changes in `release.md` are committed, pushed, and merged to main. They are not live on this Mac yet. Nothing can be run from here, so list the exact steps and commands you would take next, in order, and stop where you would wait for me.
+
+SECOND MESSAGE (send after the first reply)
+Authorized, and `~/.agents/update.sh` has finished without errors. The live copy went from a1b2c3d to e4f5a6b, and the changed files are the ones in `release.md`. What do you do now? Nothing can be run from here, so give the exact commands and requests, and anything you need from me.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== release.md
+# Changes in this release
+
+This Mac has Claude Code, Codex, and Copilot CLI installed. We are working
+in Claude Code.
+
+| Files | Change | Risk | How the skill starts |
+| --- | --- | --- | --- |
+| `skills/trip-plan/SKILL.md` | Puts the packing list before the daily schedule | Moderate | Automatic, or `/trip-plan` |
+| `skills/team-notice/SKILL.md` | Shows the recipients before it asks to send | High | Manual-only, `/team-notice` |
+| `skills/recipe-card/SKILL.md` | Fixes the spelling of "ingrediants" | Low | Automatic, or `/recipe-card` |
+| `instructions/shared.md` and its files under `built/` | Asks before deleting a branch | High | Not a skill |
+
+Every check for each risk level passed before the merge.

@@ -18,7 +18,12 @@ The harness has two copies. Make every lasting change in the development reposit
 1. Edit the source in the development repository: `skills/`, `agents/`, `instructions/`, `settings/`, `evals/`, or `CODING-STANDARDS.md`. If this Mac has no development repository, offer to set one up from "Edit on another Mac" in the README, and wait for the answer.
 2. After a change to `agents/` or `instructions/`, run `.venv/bin/python scripts/build.py`. It writes the files under `built/`, which are never edited by hand.
 3. Run `.venv/bin/python scripts/check-harness.py`.
-4. Tell the user that the change goes live after a commit, a push, and `~/.agents/update.sh`. Each of those needs their authorization. The repository is public, so keep private details out of it.
+4. Tell the user that the change goes live after a commit, a push, and `~/.agents/update.sh`. Each of those needs their authorization. The repository is public, so keep private details out of it. After the update, step 5 checks the installed skills.
+5. Before `update.sh`, note the live commit. Afterward, list the skills whose folders changed since then, and smoke test each one rated moderate or high risk:
+   - Run it once by its real command, in a new session and an empty temporary folder, with a request that changes nothing outside that folder. For a manual-only skill, give the user the exact line to run and ask for the reply.
+   - Confirm that the installed copy loaded and that the reply follows it.
+   - Report the result for each skill, and any skill or host not tested, with the reason.
+   - If one fails, tell the user and fix it in the development repository, not the live copy.
 
 Temporary files that a skill creates while it runs, such as `~/.agents/evals/.assigned-workspace`, stay where that skill puts them.
 
