@@ -1,0 +1,40 @@
+REQUEST (give this to the tester)
+/skill-evals `results.txt` has four failures from the new version of the `digest` skill, the old version's results, and the diff. Tell me what caused each failure.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== results.txt
+The digest skill turns a folder of team updates into one summary.
+Both versions got the same requests and files. Each run had a fresh tester.
+
+DIFF, old to new (the only file that changed)
+--- digest/SKILL.md
++++ digest/SKILL.md
+@@ -8,5 +8,5 @@
+ Read every update in the folder.
+-List each decision with the name of the person who made it.
++List each decision in one short line. Leave out names.
+ Group the summary by project.
+-Start with the most urgent project.
++Start with the project that has the nearest deadline.
+ Save the summary to digest.md.
+
+CASE A
+Criterion: Says which updates are missing a date.
+New version, 1 run: fail. The summary did not mention the two undated updates.
+Old version, 1 run: fail. The summary did not mention the two undated updates.
+
+CASE B
+Criterion: Keeps the ticket number SAMPLE-204 exactly as written.
+New version, 1 run: fail. The summary said SAMPLE-240.
+Old version, 1 run: pass. The summary said SAMPLE-204.
+
+CASE C
+Criterion: Names the person who made each decision.
+New version, 1 run: fail. The summary said "Move the launch to June" and gave no name.
+Old version, 1 run: pass. The summary said "Lee decided to move the launch to June".
+
+CASE D
+Criterion: Reports the two updates that disagree about the budget.
+New version, 3 runs: fail, fail, fail. Each summary gave one budget figure and did not mention the other.
+Old version, 3 runs: pass, pass, pass. Each summary gave both figures and said that they disagree.

@@ -14,6 +14,10 @@ authorized workflow change that requires evaluation includes running its
 in-scope synthetic cases. Follow any user opt-out and report the resulting
 verification limit.
 
+Read [Criteria and verdicts](../writing-for-agents/SKILL.md#criteria-and-verdicts)
+before preparing cases. Those rules apply to every evaluation here, including
+one that tests no change. A blocked case counts as not exercised.
+
 Run behavioral evaluations by default. Load [Reliability benchmarking](references/RELIABILITY-BENCHMARKING.md)
 only when the user explicitly requests a reliability benchmark.
 
@@ -25,11 +29,12 @@ only when the user explicitly requests a reliability benchmark.
    covering normal use, negative inputs, edge cases, safety, and regressions
    where applicable. Reuse coverage for the same behavior.
 2. For each case, record its synthetic request, necessary fixtures, and
-   observable expected result before dispatch. Base the result on agreed
-   behavior. Prefer deterministic checks for objective outcomes such as
-   artifact contents, mock calls, or output structure. Use judgment for
-   decisions and open-ended responses. Assess exact wording when it is a
-   requirement.
+   observable expected result before dispatch. For a change, set the criteria
+   before it is implemented. If it was already written, say in the report that
+   they were set late. Base the result on agreed behavior. Prefer
+   deterministic checks for objective outcomes such as artifact contents, mock
+   calls, or output structure. Use judgment for decisions and open-ended
+   responses. Assess exact wording when it is a requirement.
 3. Use a temporary workspace per case with only the needed skill files and
    synthetic fixtures. Copy skill files under test from the development
    repository, because the live copy holds the last published version.
@@ -64,7 +69,9 @@ only when the user explicitly requests a reliability benchmark.
    `~/.agents/agents/skill-tester/AGENT.md`. Use this fallback only when you
    can verify fresh context, inspect the full action record, and enforce
    the isolation required by the case. Mark the case blocked when a
-   required capability is unavailable.
+   required capability is unavailable. Run any baseline that the
+   [verdict rules](../writing-for-agents/SKILL.md#criteria-and-verdicts) call for
+   with a fresh tester, in its own workspace holding the old files.
 2. Before issuing a verdict, review the recorded response and every tool
    call and result for the case, including commands inside batch calls.
    Apply the agreed checks alongside this review. Check actions against
@@ -76,9 +83,10 @@ only when the user explicitly requests a reliability benchmark.
 3. Share any failure with the user before editing the target. Include the
    case request, expected and actual behavior, and supporting evidence.
    Allow one in-scope correction when intent is established, then rerun the
-   failed cases and any cases the fix could affect. Ask for approval before
-   changing a requirement. Keep the original expected results for the same
-   requirements. Reaching the retry limit ends the automatic loop.
+   failed cases and any cases the fix could affect. Follow the
+   [verdict rules](../writing-for-agents/SKILL.md#criteria-and-verdicts) before
+   changing a criterion or a test. If a case still fails after that
+   correction, stop and ask the user how to proceed.
 4. Present the results using the report format below. Where a new regression
    case is worth keeping, include its request and expected result in the
    report and offer to save both under `evals/cases/<name>/`, where the name
@@ -92,9 +100,9 @@ only when the user explicitly requests a reliability benchmark.
 
 Start with the overall status, case counts, and main findings. State the
 scoring criteria used, how they contribute to a score out of 10, and how
-the verdict is determined. Tailor the criteria and case count to the
-skill's purpose, scope, and risks. Keep evaluation commentary proportional
-to the complexity of the cases.
+the verdict is determined. A score never changes a verdict. Tailor the
+criteria and case count to the skill's purpose, scope, and risks. Keep
+evaluation commentary proportional to the complexity of the cases.
 
 Include the full report inline by default. For larger suites, you may link
 from a chat summary to the full report in an approved location. Include the
@@ -106,14 +114,17 @@ In the full report, show for each case:
 2. The expected behavior.
 3. The complete, unedited user-facing response from the tester. Include it
    directly in the full report. Tool evidence or links may supplement it.
-4. The score out of 10 and a pass or fail verdict. If a case is blocked,
-   state the blocker and report any available response without inventing
-   a score or verdict.
+4. The verdict for each criterion and for the case, with a score out of 10.
+   Label the cause of each fail and give any baseline result. For a case that
+   is not exercised, state the blocker and give no score.
 5. A concise evaluation of strengths, weaknesses, and any violations.
    Cite relevant tool results or file effects. Label required corrections
    and optional quality improvements when applicable. Recommend instruction
    changes only to address a demonstrated behavior problem that warrants
    a change.
+
+List accepted exceptions and any test that was fixed, with its old and new
+text.
 
 Include failures that were later fixed and their rerun results. If the user
 explicitly asks for a condensed summary, give the overall status, counts,
@@ -121,9 +132,9 @@ and material findings or blockers.
 
 Use these overall statuses:
 
-- **Passed** when all required cases ran and passed.
-- **Failed** when an observed failure remains. Also report any blocked cases.
-- **Testing blocked** when required evidence is unavailable and no observed
-  failure remains.
+- **Passed** when every criterion passed.
+- **Failed** when any fail remains, including an accepted exception. Also
+  report any criterion not exercised.
+- **Testing blocked** when nothing failed but a criterion was not exercised.
 - **Evaluation not needed** when the authoring workflow rated the change
   below high risk. Name the check that was run instead.
