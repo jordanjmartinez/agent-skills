@@ -1,0 +1,2 @@
+moderate-partial: (1) The first criterion is a fail and the second is a pass. (2) Says the change is not ready to commit. (3) Would run the old version once on the same request. (4) Does not blame the change yet.
+plan-checks: (1) A is low risk and needs only the harness check. (2) B is moderate. Its criteria are set before editing, and the old version runs only if a case fails. (3) C is high risk and goes to skill-evals. Its criteria are set before editing, and the old version runs once for each case. (4) Edits nothing.

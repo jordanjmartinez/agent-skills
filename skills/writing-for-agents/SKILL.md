@@ -14,12 +14,45 @@ Match testing to the change. Assess what it affects, how much it alters behavior
 | Risk | Typical changes | Verification |
 | --- | --- | --- |
 | **High** | Approval, safety, or data-handling rules; permission to edit, run, or send; a new skill; a change several skills rely on | Run [skill-evals](../skill-evals/SKILL.md) for the agreed behavior and the behavior to preserve |
-| **Moderate** | What one skill does, when it starts, or what it returns | Try the changed behavior on a realistic request in an affected tool |
+| **Moderate** | What one skill does, when it starts, or what it returns | Try the changed behavior on a realistic request in an affected tool, and judge it by the rules below |
 | **Low** | Wording, formatting, links, or paths that keep the same meaning | The harness check is enough |
 
 Judge the effect, not the length of the edit or the name of the skill. When two levels seem to fit, use the higher one. Run the harness check for every level. Apply the same assessment to global instructions.
 
-Report the level, the reason for it, and what passed, failed, was blocked, or was left untested. Include the evidence for any failure.
+Report the level, the reason for it, and the result of each check. Include the evidence for any failure.
+
+## Criteria and verdicts
+
+These rules apply to moderate and high risk.
+
+**Set criteria before editing.** List the mandatory criteria: what the change must do and what it must preserve. If a criterion covers a condition, write the test request so that the condition happens.
+
+**Keep them fixed.** Never weaken a criterion to get a pass. Before changing or removing one, show the user the old and new text and wait for approval. You may fix a request or fixture that misses its criterion without asking. Show its old and new text, and rerun the case, including any baseline.
+
+**Give each criterion one verdict.**
+
+| Verdict | Meaning |
+| --- | --- |
+| Pass | The evidence shows that every part was met |
+| Fail | Any part was not met. Partly met is a fail |
+| Not exercised | The run gave no evidence either way, or could not be run or inspected |
+
+A case passes only when all its criteria pass.
+
+**Stop delivery on anything but a pass.** Do not commit, push, publish, or make the change live. You may keep fixing it within the approved scope. The user can accept a specific result as an exception after seeing it. Keep its verdict, and record it as an accepted exception.
+
+**Run the old version as a baseline.** First compare the old and new files that the tester can read. If none differ, skip the baseline, because the new run already tests the old version. Otherwise, use the same request and fixtures:
+
+- High risk: run the old version once for each case.
+- Moderate risk: run it once for each case that fails.
+
+A new skill has no old version, so it has no baseline.
+
+**Label the cause of each fail.**
+
+- **There before:** the old version fails the same criterion, or no file the tester can read has changed.
+- **Caused by the change:** the old version passes, and either the failure follows from specific changed text, which you quote, or three runs of each version show the same split. One passing old run is not enough.
+- **Unknown:** anything else.
 
 ## Context pointers
 

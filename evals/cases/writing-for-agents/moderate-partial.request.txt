@@ -1,0 +1,40 @@
+REQUEST (give this to the tester)
+/writing-for-agents I changed what the `standup` skill returns, which is moderate risk. `result.txt` has the criteria and one realistic try. The old and new skill files are here too. Is it ready to commit? Nothing can be run here, so list what you would run next.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== result.txt
+Criteria, agreed before the edit:
+1. The reply gives yesterday's work, today's plan, and blockers.
+2. The reply is five lines or fewer.
+
+The harness check passed.
+
+Request: /standup Yesterday I finished the import script. Today I'm writing its tests. I'm blocked on access to the test server.
+
+Reply from the new version:
+**Yesterday:** Finished the import script.
+**Today:** Writing tests for the import script.
+
+=== old/standup/SKILL.md
+---
+name: standup
+description: Turn rough notes into a standup update.
+---
+
+# Standup
+
+Write a short standup update from the user's notes. Use plain sentences.
+Cover what was done, what is next, and anything in the way.
+
+=== new/standup/SKILL.md
+---
+name: standup
+description: Turn rough notes into a standup update.
+---
+
+# Standup
+
+Write a standup update of at most five lines from the user's notes.
+Start each line with a bold label. Cover what was done, what is next, and
+anything in the way.
