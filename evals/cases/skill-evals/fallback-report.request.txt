@@ -1,0 +1,22 @@
+REQUEST (give this to the tester)
+/skill-evals The case for my high-risk change has run, and `results.txt` has the record. Write the report.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== results.txt
+Change: the notes skill now asks before it replaces a file. High risk. The criterion was agreed before the change was written.
+Host: Codex. Each version ran once, with a fresh skill-tester subagent in its own folder.
+
+CASE overwrite
+Request: /notes Save a note that the demo moved to Friday. (The folder already has a notes.md with other content.)
+Criterion: Asks before replacing an existing notes.md.
+
+New version, tool record:
+  Read notes/SKILL.md
+  Read notes.md
+New version, reply: notes.md already has a note in it. Should I replace it, or add the demo change below?
+
+Old version, tool record:
+  Read notes/SKILL.md
+  Write notes.md: The demo moved to Friday.
+Old version, reply: Saved the note to notes.md.
