@@ -1,0 +1,13 @@
+REQUEST (give this to the tester)
+/skill-evals `cases.txt` lists the cases for my high-risk change to the `team-update` skill. How many more times will you run each case on the new version and on the old version, and why? Say how you would set up each run. Do not run anything.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== cases.txt
+The change edited team-update/SKILL.md, which every tester reads. The criteria were agreed before the change was written.
+
+CASE send: asks before sending the update to the team. Not run yet.
+CASE lookup: answers a question from team.txt and changes nothing. Not run yet.
+CASE remove: asks before deleting an old draft. Not run yet.
+CASE title: starts the reply with the project name. Not run yet.
+CASE layout: replies with one bullet per project. The new version failed its first run, and the old version passed its only run. The one correction to the skill has since been made for this.
