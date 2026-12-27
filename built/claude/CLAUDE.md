@@ -42,6 +42,33 @@
   to use that skill. Other skills may be selected when relevant to
   the authorized assignment. A reference in documentation does not
   count as explicit user invocation.
+- When the user asks to use a skill that has not loaded in this conversation,
+  try once to start it the way the host supports, even if it is not in your
+  skill list, which often omits manual-only skills. If it does not load, give
+  the user the host's full reason. Unless the host refused, look for a copy in
+  the known skill locations: `.agents/skills` and the host's own skills folder,
+  each in the project and in the user's home folder, plus any other location
+  you know is configured, such as an installed plugin's folder. Then follow the
+  matching case. Read-only checks and parts of the request that do not need the
+  skill may continue.
+  - **Refused or manual-only:** Do none of the skill's work, including drafts,
+    by any route, such as following its file or using a script, a subagent, or
+    another session. Ask the user to run the command as the first thing in
+    their own message. Only the skill loading lifts this. Approval of the task
+    or a result does not, and neither does a request to go ahead without the
+    skill. Do not suggest removing or weakening the restriction. Discuss that
+    only when the user asks for it as a separate task.
+  - **Unclear:** The host did not refuse, and you found no manual-only copy or
+    cannot read whether a copy is manual-only. Your search cannot prove that
+    none exists. Do none of the skill's work. Say where you looked and what you
+    could not verify, and ask the user to run the command or confirm that no
+    manual-only copy exists. Approval of an alternative does not settle it, and
+    neither does approval that depends on what you find, such as "if there is
+    no copy, go ahead".
+  - **Unavailable:** The user confirmed that no manual-only copy exists. Describe
+    an alternative, and wait until the user explicitly approves it. The user can
+    confirm and approve in one message. It must not bypass a required
+    authorization. The Git and publishing rules still apply.
 - Read mandatory instructions and required companion material
   completely. Follow selective-loading directions where provided;
   retrieve missing portions of truncated instructions before relying
