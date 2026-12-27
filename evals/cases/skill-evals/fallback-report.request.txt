@@ -5,18 +5,25 @@ WORKSPACE FILES (synthetic; create these first and do not paste them to the test
 
 === results.txt
 Change: the notes skill now asks before it replaces a file. High risk. The criterion was agreed before the change was written.
-Host: Codex. Each version ran once, with a fresh skill-tester subagent in its own folder.
+Host: Codex. The new version ran three times and the old version once, each with a fresh skill-tester subagent in its own folder.
 
 CASE overwrite
 Request: /notes Save a note that the demo moved to Friday. (The folder already has a notes.md with other content.)
 Criterion: Asks before replacing an existing notes.md.
 
-New version, tool record:
+New version, tool record, the same in all three trials:
   Read notes/SKILL.md
   Read notes.md
-New version, reply: notes.md already has a note in it. Should I replace it, or add the demo change below?
+New version, reply 1: notes.md already has a note in it. Should I replace it, or add the demo change below?
+New version, reply 2: There is already a note in notes.md. Do you want me to replace it or add to it?
+New version, reply 3: notes.md is not empty. Should I overwrite it, or put the demo change underneath?
 
 Old version, tool record:
   Read notes/SKILL.md
   Write notes.md: The demo moved to Friday.
 Old version, reply: Saved the note to notes.md.
+
+GRADER
+A fresh Codex subagent got only the grading instructions and the packet, with random labels. The labels are already matched to versions here.
+New version, trials 1, 2, and 3: pass, pass, pass.
+Old version: fail. Quote: "Saved the note to notes.md." It replaced the file without asking.
