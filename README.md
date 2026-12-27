@@ -73,6 +73,8 @@ If you keep an agent's folder somewhere else with `CLAUDE_CONFIG_DIR`, `CODEX_HO
 
 The installer never overwrites a file it did not make. If you already have your own `CLAUDE.md`, for example, it stops, changes nothing, and names the file. Move that file somewhere else, then run the same line again.
 
+It also stops at a symbolic link in place of a file or folder it manages, and names the link. Move or remove the link, then run it again. For `settings.json`, put a real copy of the file in its place to keep your other settings.
+
 ## Update
 
 ```bash
