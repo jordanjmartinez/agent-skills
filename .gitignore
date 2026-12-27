@@ -8,3 +8,6 @@ evals/.assigned-workspace
 
 # What the installer made on this Mac
 .installed.json
+
+# Local development worktrees
+.worktrees/
