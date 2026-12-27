@@ -62,6 +62,8 @@ class HostRecord:
 class HostPlan:
     """What one host needs, and everything that stops it."""
 
+    # The host's folder, so that applying the plan can check for links again.
+    folder: Path
     write: Dict[Path, bytes] = field(default_factory=dict)
     # The content seen while planning, or None for a missing file.
     seen: Dict[Path, Optional[bytes]] = field(default_factory=dict)
@@ -164,11 +166,16 @@ def blocking_link(path: Path, folder: Path) -> Optional[Path]:
     return None
 
 
-def read_existing(path: Path, folder: Path) -> Optional[bytes]:
-    """Return a regular file's content, or None when nothing is there."""
+def stop_at_link(path: Path, folder: Path) -> None:
+    """Raise an error that names the first link at or between the host folder and the path."""
     linked = blocking_link(path, folder)
     if linked is not None:
         raise InstallError(f"{linked} is a link to somewhere else")
+
+
+def read_existing(path: Path, folder: Path) -> Optional[bytes]:
+    """Return a regular file's content, or None when nothing is there."""
+    stop_at_link(path, folder)
     if not path.exists():
         return None
     if not path.is_file():
@@ -224,8 +231,12 @@ def plan_files(plan: HostPlan, host: str, folder: Path, record: HostRecord) -> N
         if path in plan.files or not os.path.lexists(name):
             continue
         # Read once, so the content checked here is the content compared before removal.
-        current = read_retired(path)
-        if not isinstance(current, bytes) or digest(current) not in digests:
+        try:
+            current = read_existing(path, folder)
+        except InstallError as error:
+            plan.problems.append(str(error))
+            continue
+        if current is None or digest(current) not in digests:
             plan.problems.append(f"{path} is no longer in the harness, but it was edited by hand")
             continue
         plan.remove[path] = current
@@ -298,8 +309,8 @@ def plan_claude_settings(plan: HostPlan, folder: Path) -> None:
 
 
 def plan_host(host: str, record: HostRecord) -> HostPlan:
-    plan = HostPlan()
     folder = host_folder(host)
+    plan = HostPlan(folder)
     if record.folder and record.folder != str(folder):
         if os.path.lexists(record.folder):
             plan.problems.append(
@@ -321,15 +332,18 @@ def plan_host(host: str, record: HostRecord) -> HostPlan:
 
 
 def apply_plan(plan: HostPlan) -> None:
+    """Make each planned change, checking for links again just before each one."""
     for path, content in plan.write.items():
-        current = path.read_bytes() if path.exists() else None
-        if current != plan.seen[path]:
+        if read_existing(path, plan.folder) != plan.seen[path]:
             raise InstallError(f"{path} changed during the install")
         replace_file(path, content)
     for path, target in plan.link.items():
+        stop_at_link(path, plan.folder)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.symlink_to(target)
     for path, seen in plan.remove.items():
+        # Only the folders above, because a retired skill link is itself a link.
+        stop_at_link(path.parent, plan.folder)
         if read_retired(path) != seen:
             raise InstallError(f"{path} changed during the install")
         path.unlink()

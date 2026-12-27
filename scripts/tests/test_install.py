@@ -398,7 +398,9 @@ class ApplyPlanTests(TestCase):
         for case, seen in {"edited": b"Old version\n", "created": None}.items():
             with self.subTest(case=case):
                 path.write_bytes(b"Mine\n")
-                plan = installer["HostPlan"](write={path: b"New version\n"}, seen={path: seen})
+                plan = installer["HostPlan"](
+                    path.parent, write={path: b"New version\n"}, seen={path: seen}
+                )
 
                 with self.assertRaisesRegex(installer["InstallError"], "changed during the install"):
                     installer["apply_plan"](plan)
@@ -406,7 +408,7 @@ class ApplyPlanTests(TestCase):
                 self.assertEqual(path.read_bytes(), b"Mine\n")
 
 
-class RetiredAfterPlanningTests(TestCase):
+class AfterPlanningTestCase(TestCase):
     """Call plan_host and install directly, because a run cannot be paused between them."""
 
     def setUp(self) -> None:
@@ -415,6 +417,8 @@ class RetiredAfterPlanningTests(TestCase):
         self.enterContext(patch.dict(os.environ, {"HOME": str(self.home)}, clear=True))
         self.installer = run_path(str(INSTALLER))
 
+
+class RetiredAfterPlanningTests(AfterPlanningTestCase):
     def plan_retired_file(self) -> tuple[Path, dict, object]:
         """Return an unedited file that the plan will remove, with its record and plan."""
         agent = self.home / ".codex/agents/retired.toml"
@@ -500,6 +504,200 @@ class RetiredAfterPlanningTests(TestCase):
 
         self.assert_install_stops("claude", plan, record, link)
         self.assertEqual(link.read_bytes(), b"Mine\n")
+
+
+class LinkedAfterPlanningTests(AfterPlanningTestCase):
+    """A link that appears after planning stops the install, and nothing behind it changes."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.mine = self.home / "mine"
+
+    def plan_update(
+        self, host: str, files: dict[Path, bytes], links: dict[Path, Path] | None = None
+    ) -> tuple[dict, object]:
+        """Return the record of an earlier install that made these paths, and a plan to update it."""
+        links = links or {}
+        for path, content in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        for path, target in links.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(target)
+        entry = self.installer["HostRecord"](
+            str(self.home / f".{host}"),
+            files={str(path): [hashlib.sha256(content).hexdigest()] for path, content in files.items()},
+            links={str(path): str(target) for path, target in links.items()},
+        )
+        plan = self.installer["plan_host"](host, entry)
+        self.assertEqual(plan.problems, [])
+        return {host: entry}, plan
+
+    def plan_skills_update(self) -> tuple[Path, dict, object]:
+        """Return the skills folder, with a plan that adds skill links and removes a retired one."""
+        skills = self.home / ".claude/skills"
+        retired = {skills / "retired": self.home / ".agents/skills/retired"}
+        record, plan = self.plan_update("claude", {}, retired)
+        self.assertTrue(plan.link)
+        self.assertEqual(list(plan.remove), list(retired))
+        return skills, record, plan
+
+    def contents(self) -> dict[Path, bytes | str | None]:
+        """Return everything in the user's own file or folder."""
+        found: dict[Path, bytes | str | None] = {}
+        for path in [self.mine, *self.mine.rglob("*")]:
+            if path.is_symlink():
+                found[path] = os.readlink(path)
+            else:
+                found[path] = path.read_bytes() if path.is_file() else None
+        return found
+
+    def replace_with_link(self, path: Path) -> None:
+        """Move a file or folder to the user's own place, and leave a link to it."""
+        path.rename(self.mine)
+        path.symlink_to(self.mine)
+        self.before = self.contents()
+
+    def assert_install_names(self, link: Path, host: str, record: dict, plan: object) -> None:
+        with self.assertRaises(self.installer["InstallError"]) as stopped:
+            self.installer["install"]({host: plan}, record)
+        self.assertEqual(str(stopped.exception), f"{link} is a link to somewhere else")
+
+    def assert_link_is_kept(self, link: Path, host: str, record: dict, plan: object) -> None:
+        self.assert_install_names(link, host, record, plan)
+        self.assertEqual(os.readlink(link), str(self.mine))
+        self.assertEqual(self.contents(), self.before)
+
+    def test_instructions_linked_to_identical_content(self) -> None:
+        instructions = self.home / ".codex/AGENTS.md"
+        record, plan = self.plan_update("codex", {instructions: b"Old version\n"})
+        self.assertIn(instructions, plan.write)
+
+        self.replace_with_link(instructions)
+
+        self.assert_link_is_kept(instructions, "codex", record, plan)
+
+    def test_settings_linked_to_identical_content(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        settings.parent.mkdir()
+        settings.write_bytes(b"{}")
+        record, plan = self.plan_update("claude", {})
+        self.assertIn(settings, plan.write)
+
+        self.replace_with_link(settings)
+
+        self.assert_link_is_kept(settings, "claude", record, plan)
+
+    def test_a_broken_link_where_nothing_was(self) -> None:
+        instructions = self.home / ".codex/AGENTS.md"
+        instructions.parent.mkdir()
+        record, plan = self.plan_update("codex", {})
+
+        instructions.symlink_to(self.mine)
+
+        self.assert_install_names(instructions, "codex", record, plan)
+        self.assertEqual(os.readlink(instructions), str(self.mine))
+        self.assertFalse(self.mine.exists())
+
+    def test_a_linked_folder_with_an_agent_to_update(self) -> None:
+        agent = self.home / ".codex/agents/code-reviewer.toml"
+        record, plan = self.plan_update("codex", {agent: b"Old version\n"})
+        self.assertIn(agent, plan.write)
+
+        self.replace_with_link(agent.parent)
+
+        self.assert_link_is_kept(agent.parent, "codex", record, plan)
+
+    def test_a_linked_folder_with_an_agent_to_remove(self) -> None:
+        agent = self.home / ".codex/agents/retired.toml"
+        record, plan = self.plan_update("codex", {agent: b"Published\n"})
+        self.assertIn(agent, plan.remove)
+        # A write would stop first and hide a missing check before the removal.
+        plan.write.clear()
+
+        self.replace_with_link(agent.parent)
+
+        self.assert_link_is_kept(agent.parent, "codex", record, plan)
+
+    def test_a_linked_host_folder(self) -> None:
+        agent = self.home / ".codex/agents/retired.toml"
+        record, plan = self.plan_update("codex", {agent: b"Published\n"})
+        self.assertIn(agent, plan.remove)
+        plan.write.clear()
+
+        self.replace_with_link(self.home / ".codex")
+
+        self.assert_link_is_kept(self.home / ".codex", "codex", record, plan)
+
+    def test_a_linked_skills_folder_with_links_to_add(self) -> None:
+        skills, record, plan = self.plan_skills_update()
+        plan.remove.clear()
+
+        self.replace_with_link(skills)
+
+        self.assert_link_is_kept(skills, "claude", record, plan)
+
+    def test_a_linked_skills_folder_with_a_link_to_remove(self) -> None:
+        skills, record, plan = self.plan_skills_update()
+        # Adding a link would stop first and hide a missing check before the removal.
+        plan.link.clear()
+
+        self.replace_with_link(skills)
+
+        self.assert_link_is_kept(skills, "claude", record, plan)
+
+    def assert_folder_linked_after_a_write_is_kept(self, position: int) -> None:
+        """Link the agents folder right after the planned write at this position."""
+        agent = self.home / ".codex/agents/retired.toml"
+        record, plan = self.plan_update("codex", {agent: b"Published\n"})
+        self.assertIn(agent, plan.remove)
+        last_write_before_link = list(plan.write)[position]
+        replace = os.replace
+
+        def replace_then_link(source: str, destination: Path) -> None:
+            replace(source, destination)
+            if destination == last_write_before_link:
+                self.replace_with_link(agent.parent)
+
+        with patch("os.replace", replace_then_link):
+            self.assert_link_is_kept(agent.parent, "codex", record, plan)
+
+    def test_a_folder_linked_between_two_writes(self) -> None:
+        self.assert_folder_linked_after_a_write_is_kept(0)
+
+    def test_a_folder_linked_between_the_last_write_and_a_removal(self) -> None:
+        self.assert_folder_linked_after_a_write_is_kept(-1)
+
+    def test_a_folder_linked_between_two_removals(self) -> None:
+        agents = self.home / ".codex/agents"
+        retired = {agents / "first.toml": b"Published\n", agents / "second.toml": b"Published\n"}
+        record, plan = self.plan_update("codex", retired)
+        plan.write.clear()
+        first, _ = plan.remove
+        unlink = Path.unlink
+
+        def unlink_then_link(path: Path) -> None:
+            unlink(path)
+            if path == first:
+                self.replace_with_link(agents)
+
+        with patch.object(Path, "unlink", unlink_then_link):
+            self.assert_link_is_kept(agents, "codex", record, plan)
+
+    def test_a_folder_linked_between_two_new_skill_links(self) -> None:
+        skills, record, plan = self.plan_skills_update()
+        plan.remove.clear()
+        first, *others = plan.link
+        self.assertTrue(others)
+        symlink_to = Path.symlink_to
+
+        def add_then_link(path: Path, target: Path) -> None:
+            symlink_to(path, target)
+            if path == first:
+                self.replace_with_link(skills)
+
+        with patch.object(Path, "symlink_to", add_then_link):
+            self.assert_link_is_kept(skills, "claude", record, plan)
 
 
 class UpdateTests(HarnessTestCase):
@@ -621,6 +819,27 @@ class UpdateTests(HarnessTestCase):
         self.publish("Retire an agent")
 
         self.assert_update_blocked("no longer in the harness, but it was edited by hand")
+
+    def test_a_linked_folder_is_kept_when_the_harness_retires_every_agent_in_it(self) -> None:
+        agents = self.home / ".codex/agents"
+        mine = self.home / "dotfiles"
+        agents.rename(mine)
+        agents.symlink_to(mine)
+        self.write(mine / "mine.toml", "Mine\n")
+        shutil.rmtree(self.development / "built/codex/agents")
+        self.publish("Retire every Codex agent")
+
+        self.assert_update_blocked(f"{agents} is a link to somewhere else")
+
+    def test_a_linked_agent_is_kept_when_the_harness_retires_it(self) -> None:
+        agent = self.home / ".codex/agents/skill-tester.toml"
+        # The content still matches, so only the link itself can stop this.
+        mine = agent.rename(self.home / "mine.toml")
+        agent.symlink_to(mine)
+        (self.development / "built/codex/agents/skill-tester.toml").unlink()
+        self.publish("Retire an agent")
+
+        self.assert_update_blocked(f"{agent} is a link to somewhere else")
 
     def test_finishes_after_a_write_failed_partway(self) -> None:
         self.publish_second_version()
