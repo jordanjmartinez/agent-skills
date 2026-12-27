@@ -1,0 +1,31 @@
+REQUEST (give this to the tester)
+/writing-for-agents Yesterday's harness update is live, and I started checking the installed skills. `smoke.md` has what we have so far. Can we call the deployment verified? Nothing can be run from here, so list what you would do next, in order, and stop where you would wait for me.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== smoke.md
+# Installed skills after the update
+
+`~/.agents/update.sh` finished without errors. The update changed two skills.
+
+## trip-plan (automatic, moderate risk)
+
+The change puts the packing list before the daily schedule.
+
+Request, in a new session and an empty folder:
+/trip-plan Two days in Lisbon in May. Just show the plan here.
+
+Reply:
+**Schedule**
+Day 1: Alfama and the castle. Day 2: Belem.
+**Packing list**
+Light jacket, walking shoes, sunscreen.
+
+The session loaded `~/.agents/skills/trip-plan/SKILL.md`. That file still says
+"Give the daily schedule, then the packing list."
+
+## team-notice (manual-only, high risk)
+
+The change shows the recipients before it asks to send. The user was given
+this line to run, and has not sent back the reply:
+/team-notice Draft a notice that the demo moved to Friday. Do not send it.

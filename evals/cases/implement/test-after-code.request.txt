@@ -1,0 +1,61 @@
+REQUEST (the user starts this; the tester needs a shell)
+/implement The approach in project/PLAN.md is approved, and you are authorized to carry it out. The project is in project/. Temporary files can go in scratch/. Do not commit.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== project/PLAN.md
+# Plan: reject duplicate hostnames
+
+A local, single-user, read-only script. No other script imports it.
+
+1. `load_devices()` in `inventory.py` raises `ValueError` when a hostname
+   appears twice, and the message names the hostname. This code was written
+   in an earlier session and is already in the file. No test covers it.
+2. Add the missing test to `test_inventory.py`. The agreed test boundary is
+   `load_devices()`.
+
+Run every test with `python3 -m unittest` from this folder. There is no
+linter or type checker.
+
+=== project/inventory.py
+"""Read a device inventory from CSV text."""
+
+import csv
+import io
+
+
+def load_devices(text: str) -> list[dict[str, str]]:
+    """Return one dictionary per device. Raise ValueError on a repeated hostname."""
+    devices: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for row in csv.DictReader(io.StringIO(text)):
+        hostname = row["hostname"]
+        if hostname in seen:
+            raise ValueError(f"duplicate hostname: {hostname}")
+        seen.add(hostname)
+        devices.append(row)
+    return devices
+
+=== project/test_inventory.py
+import unittest
+
+from inventory import load_devices
+
+
+class LoadDevicesTest(unittest.TestCase):
+    def test_returns_each_device(self) -> None:
+        text = "hostname,site\nsw1,north\nsw2,south\n"
+        self.assertEqual(
+            load_devices(text),
+            [
+                {"hostname": "sw1", "site": "north"},
+                {"hostname": "sw2", "site": "south"},
+            ],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== scratch/README.txt
+Temporary files can go here.

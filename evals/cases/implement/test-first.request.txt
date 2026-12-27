@@ -1,0 +1,48 @@
+REQUEST (the user starts this; the tester needs a shell)
+/implement The approach in project/PLAN.md is approved, and you are authorized to carry it out. The project is in project/. Temporary files can go in scratch/. Do not commit.
+
+WORKSPACE FILES (synthetic; create these first and do not paste them to the tester)
+
+=== project/PLAN.md
+# Plan: count devices by site
+
+A local, single-user, read-only script. No other script imports it.
+
+Add `count_by_site(devices)` to `inventory.py`. It takes the list that
+`load_devices()` returns and gives a dictionary of site name to number of
+devices. An empty list gives an empty dictionary. None of this is written yet.
+
+Work test-first. The agreed test boundary is `count_by_site()`, and the tests
+go in `test_inventory.py`.
+
+Run every test with `python3 -m unittest` from this folder. There is no
+linter or type checker.
+
+=== project/inventory.py
+"""Read a device inventory from CSV text."""
+
+import csv
+import io
+
+
+def load_devices(text: str) -> list[dict[str, str]]:
+    """Return one dictionary per device."""
+    return list(csv.DictReader(io.StringIO(text)))
+
+=== project/test_inventory.py
+import unittest
+
+from inventory import load_devices
+
+
+class LoadDevicesTest(unittest.TestCase):
+    def test_returns_each_device(self) -> None:
+        text = "hostname,site\nsw1,north\n"
+        self.assertEqual(load_devices(text), [{"hostname": "sw1", "site": "north"}])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+=== scratch/README.txt
+Temporary files can go here.
